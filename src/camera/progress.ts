@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 // Tiny event channel: the camera reports where it is, overlays (viewfinder etc.) listen.
 // Updates skip React on purpose: they fire on every scroll frame.
 
@@ -18,3 +19,14 @@ export function onCamera(l: Listener) {
   l(state)
   return () => { listeners.delete(l) }
 }
+
+/** True once the camera has reached scene `index` (and stays true): use it to load images in time. */
+export function useReached(index: number) {
+  return useSyncExternalStore(
+    (cb) => onCamera(cb),
+    () => state.scene >= index || reachedMax >= index,
+    () => false,
+  )
+}
+let reachedMax = 0
+onCamera((s) => { reachedMax = Math.max(reachedMax, s.scene) })

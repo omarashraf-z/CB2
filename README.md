@@ -23,6 +23,8 @@ npm run dev
 | The boys: job, name, window, room, one-liner | `src/content/characters.json` |
 | About / who we are text | `src/content/site.json` |
 | The rooms behind each character | `src/scenes/03-boys/rooms/` |
+| The work: titles, clients, tags, covers, links | `src/content/projects.json` |
+| Project cover images (drop in JPG/PNG; WebP copies are made) | `public/projects/` |
 
 ## How the camera works
 
