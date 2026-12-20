@@ -1,0 +1,247 @@
+/* SCENE 04 · THE WORK */
+
+.scene-work { pointer-events: none; }
+
+/* ---------- through the window ---------- */
+.tunnel {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, var(--gold) 0%, var(--orange) 45%, var(--orange-deep) 100%);
+}
+.tunnel .arch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(60vw, 50lvh);
+  margin-left: calc(min(60vw, 50lvh) / -2);
+  margin-top: calc(min(60vw, 50lvh) * -2 / 3);
+  scale: calc(.25 + var(--k) * .13);
+}
+.tunnel .arch svg { width: 100%; height: auto; overflow: visible; }
+.tunnel .arch path {
+  fill: none;
+  stroke: var(--asphalt);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.tunnel .arch:nth-child(even) path { stroke: var(--dust); stroke-width: 4.5; }
+.tunnel-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--dust);
+}
+
+/* ---------- inside: the screening room ---------- */
+.work-room {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background:
+    radial-gradient(ellipse 50% 40% at 85% 10%, rgba(255, 84, 17, .22), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 0% 100%, rgba(114, 34, 12, .5), transparent 70%),
+    var(--asphalt);
+  display: grid;
+  /* the strip is far wider than the screen: don't let it widen the room */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 92px 0 64px;
+  overflow: hidden;
+  --fh: min(46lvh, 82vw);
+}
+.work-head {
+  padding: 0 calc(var(--gut) + 8px);
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+.work-head .label { color: var(--orange); }
+.work-head h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -.055em;
+  line-height: .9;
+  font-size: clamp(30px, 3.6vw, 52px);
+}
+
+/* the film strip: the active frame sits in the middle, the rest run off both sides */
+.strip-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+.strip {
+  position: relative;
+  display: flex;
+  gap: 0;
+  left: 50%;
+  margin-left: calc(var(--fh) * -.4 - 18px);
+  background: #141110;
+  padding: 26px 0;
+}
+.frame {
+  position: relative;
+  flex: none;
+  padding: 0 18px;
+  opacity: .4;
+}
+/* sprocket holes along the top and bottom of every frame */
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(242, 238, 230, .85) 7px 17px, transparent 17px 24px);
+  border-radius: 2px;
+}
+.frame::before { top: -19px; }
+.frame::after { bottom: -19px; }
+.frame a { display: block; color: inherit; }
+.frame-img {
+  width: calc(var(--fh) * .8);
+  height: var(--fh);
+  overflow: hidden;
+  background: #222;
+  outline: 2px solid rgba(242, 238, 230, .15);
+}
+.frame-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frame a:hover .frame-img,
+.frame a:focus-visible .frame-img { outline: 3px solid var(--gold); }
+.frame-no {
+  position: absolute;
+  left: 22px;
+  bottom: -40px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--orange);
+  letter-spacing: .08em;
+}
+.pick {
+  position: absolute;
+  inset: -22px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 44px);
+  overflow: visible;
+  pointer-events: none;
+}
+.pick path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* placeholder covers, until real images are added */
+.ph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8%;
+  gap: 6px;
+  container-type: inline-size;
+  background-image: var(--grain);
+  background-blend-mode: overlay;
+}
+.ph-0 { background-color: var(--orange); color: var(--asphalt); }
+.ph-1 { background-color: var(--asphalt-2); color: var(--orange); }
+.ph-2 { background-color: var(--gold); color: var(--asphalt); }
+.ph-3 { background-color: var(--dust); color: var(--asphalt); }
+.ph-icon { position: absolute; top: 8%; right: 8%; width: 34%; height: auto; transform: rotate(-8deg); }
+.ph-title {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -.06em;
+  line-height: .86;
+  font-size: 17cqi;
+}
+.ph-code { font-family: var(--mono); font-weight: 700; font-size: 5cqi; letter-spacing: .12em; }
+
+/* project details under the strip */
+.work-infos {
+  display: grid;
+  padding: 44px calc(var(--gut) + 8px) 0;
+  justify-items: center;
+}
+.work-info {
+  grid-area: 1 / 1;
+  width: min(640px, 100%);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 24px;
+  align-items: end;
+}
+.work-meta { grid-column: 1 / -1; display: flex; gap: 14px; flex-wrap: wrap; opacity: .85; }
+.work-meta .o { color: var(--orange); }
+.work-title {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -.05em;
+  line-height: .9;
+  font-size: clamp(26px, 3vw, 42px);
+}
+.work-blurb { grid-column: 1; font-size: 14px; line-height: 1.5; opacity: .85; max-width: 52ch; }
+.work-tags { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.work-tags li {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border: 1.5px solid currentColor;
+  padding: 3px 7px;
+  opacity: .8;
+}
+.work-link {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  align-self: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16px;
+  text-decoration: none;
+  background: var(--orange);
+  color: var(--asphalt);
+  padding: 10px 16px 9px;
+  white-space: nowrap;
+  clip-path: polygon(2% 6%, 98% 0, 100% 50%, 97% 100%, 1% 94%, 0 48%);
+}
+.work-link:hover { background: var(--gold); }
+
+@media (max-width: 760px) {
+  .work-room { --fh: min(40lvh, 62vw * 1.25); padding-top: 84px; }
+  .work-infos { padding-top: 36px; }
+  .work-info { grid-template-columns: 1fr; }
+  .work-link { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
+  .work-blurb { font-size: 13px; }
+}
+
+/* starting states for the camera (full motion): the timeline brings these in */
+html[data-motion="full"] .tunnel,
+html[data-motion="full"] .tunnel-flash,
+html[data-motion="full"] .work-room { opacity: 0; visibility: hidden; }
+html[data-motion="full"] .work-head > *,
+html[data-motion="full"] .strip { opacity: 0; visibility: hidden; translate: 0 20px; }
+html[data-motion="full"] .work-info { opacity: 0; visibility: hidden; translate: 0 16px; }
+
+/* reduced motion: a plain grid of the work */
+html[data-motion="reduced"] .scene-work { pointer-events: auto; }
+html[data-motion="reduced"] .work-room { position: relative; padding: 110px var(--gut) 80px; display: block; }
+.work-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 48px 28px;
+  margin-top: 36px;
+}
+.work-list .frame-img { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.work-list .work-info { grid-template-columns: 1fr; margin-top: 14px; width: auto; }
+.work-list .work-link { grid-column: 1; grid-row: auto; justify-self: start; }
