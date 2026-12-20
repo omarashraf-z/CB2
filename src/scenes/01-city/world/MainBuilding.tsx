@@ -2,6 +2,10 @@ import { arch, ellipse, line, poly, rect, rng } from '../../../lib/sketch'
 import { Mark } from '../../../brand/Mark'
 import { monogram } from '../../../brand/marks'
 import { Billboard } from './Billboard'
+// Scene 03 puts the boys in these windows (see src/content/characters.json).
+import { CHARACTERS, parseWindow } from '../../../content/characters'
+import { Room } from '../../03-boys/rooms/Room'
+import type { Character } from '../../../content/characters'
 import { BURNT, DUST, GOLD, GROUND, INK, MAIN_FILL, MAIN_SHADE, ORANGE, VIEWBOX, WINDOW_DARK } from './colors'
 
 /*
@@ -18,28 +22,38 @@ export const MAIN = {
   portal: { x: 756, y: 606, w: 88, h: 160 },
 }
 
-function Window({ cx, y, lit, seed }: { cx: number; y: number; lit: boolean; seed: number }) {
+function Window({ cx, y, lit, seed, who }: { cx: number; y: number; lit: boolean; seed: number; who?: Character }) {
   const { winW: w, winH: h } = MAIN
   const x = cx - w / 2
   const r = rng(seed)
-  const open = r() > 0.4
+  const open = who ? true : r() > 0.4
   return (
     <g>
       {/* stone surround */}
       <path d={rect(x - 7, y - 7, w + 14, h + 14, { seed, amp: 0.8, step: 14 })} fill="#c4b08d" stroke={INK} strokeWidth="3.5" />
       <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill={lit ? GOLD : WINDOW_DARK} stroke={INK} strokeWidth="4" />
-      {lit && <path d={rect(x + 3, y + h * 0.62, w - 6, h * 0.38 - 3, { seed: seed + 2, amp: 0.5, step: 12 })} fill={ORANGE} opacity=".45" />}
-      {/* close-up detail: a bare bulb on a cord in lit rooms, a TV glow in some dark ones */}
-      {lit ? (
-        <g>
-          <path d={line([[cx + w * 0.22, y + 2], [cx + w * 0.22, y + 16]], { seed: seed + 9, amp: 0.3, step: 6 })} stroke={INK} strokeWidth="1.6" fill="none" />
-          <circle cx={cx + w * 0.22} cy={y + 19} r="3.4" fill={DUST} stroke={INK} strokeWidth="1.4" />
-        </g>
+      {who ? (
+        // one of the boys lives here: their room replaces the glass
+        <>
+          <Room c={who} x={x + 1.5} y={y + 1.5} width={w - 3} height={h - 3} />
+          <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill="none" stroke={INK} strokeWidth="4" />
+        </>
       ) : (
-        r() > 0.5 && <path d={rect(x + w * 0.55, y + h * 0.55, w * 0.3, h * 0.25, { seed: seed + 10, amp: 0.4, step: 8 })} fill="#4a6fa0" opacity=".55" />
+        <>
+        {lit && <path d={rect(x + 3, y + h * 0.62, w - 6, h * 0.38 - 3, { seed: seed + 2, amp: 0.5, step: 12 })} fill={ORANGE} opacity=".45" />}
+        {/* close-up detail: a bare bulb on a cord in lit rooms, a TV glow in some dark ones */}
+        {lit ? (
+          <g>
+            <path d={line([[cx + w * 0.22, y + 2], [cx + w * 0.22, y + 16]], { seed: seed + 9, amp: 0.3, step: 6 })} stroke={INK} strokeWidth="1.6" fill="none" />
+            <circle cx={cx + w * 0.22} cy={y + 19} r="3.4" fill={DUST} stroke={INK} strokeWidth="1.4" />
+          </g>
+        ) : (
+          r() > 0.5 && <path d={rect(x + w * 0.55, y + h * 0.55, w * 0.3, h * 0.25, { seed: seed + 10, amp: 0.4, step: 8 })} fill="#4a6fa0" opacity=".55" />
+        )}
+        {/* window cross */}
+        <path d={line([[cx, y + 2], [cx, y + h - 2]], { seed: seed + 3, amp: 0.4, step: 14 }) + line([[x + 2, y + h * 0.38], [x + w - 2, y + h * 0.38]], { seed: seed + 4, amp: 0.4, step: 14 })} stroke={INK} strokeWidth="3" fill="none" />
+        </>
       )}
-      {/* window cross */}
-      <path d={line([[cx, y + 2], [cx, y + h - 2]], { seed: seed + 3, amp: 0.4, step: 14 }) + line([[x + 2, y + h * 0.38], [x + w - 2, y + h * 0.38]], { seed: seed + 4, amp: 0.4, step: 14 })} stroke={INK} strokeWidth="3" fill="none" />
       {/* wooden shutters, swung open or half closed */}
       {open ? (
         <>
@@ -74,6 +88,7 @@ function Balcony({ cx, y, seed }: { cx: number; y: number; seed: number }) {
 export function MainBuilding() {
   const { x, w, top, cols, floors, banner: bn, portal: pt } = MAIN
   const lit = [[1, 0, 1, 1], [1, 1, 0, 1]] // left column, right column, by floor
+  const at = (col: number, floor: number) => CHARACTERS.find((c) => { const p = parseWindow(c.window); return p.col === col && p.floor === floor })
   return (
     <svg className="layer" viewBox={VIEWBOX} aria-hidden="true">
       <Billboard />
@@ -95,8 +110,8 @@ export function MainBuilding() {
       {/* left and right window columns */}
       {floors.map((fy, f) => (
         <g key={fy}>
-          <g data-win={`L${f}`}><Window cx={cols[0]} y={fy} lit={!!lit[0][f]} seed={720 + f * 10} /></g>
-          <g data-win={`R${f}`}><Window cx={cols[2]} y={fy} lit={!!lit[1][f]} seed={760 + f * 10} /></g>
+          <g data-win={`L${f}`}><Window cx={cols[0]} y={fy} lit={!!lit[0][f]} seed={720 + f * 10} who={at(0, f)} /></g>
+          <g data-win={`R${f}`}><Window cx={cols[2]} y={fy} lit={!!lit[1][f]} seed={760 + f * 10} who={at(2, f)} /></g>
         </g>
       ))}
       <Balcony cx={cols[0]} y={floors[1] + 92} seed={800} />

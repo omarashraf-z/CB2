@@ -19,7 +19,10 @@ npm run dev
 | Brand colours and fonts | `src/styles/tokens.css` |
 | Logos and brand icons (from the brand book, never redrawn) | `src/brand/marks.ts` |
 | The camera (scroll timeline, smooth scroll, settling) | `src/camera/` |
-| Character images (swap freely, keep the names) | `public/characters/` |
+| Character images (drop in PNGs; the build makes small WebP copies) | `public/characters/` |
+| The boys: job, name, window, room, one-liner | `src/content/characters.json` |
+| About / who we are text | `src/content/site.json` |
+| The rooms behind each character | `src/scenes/03-boys/rooms/` |
 
 ## How the camera works
 
