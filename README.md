@@ -1,3 +1,36 @@
 # City Boys
 
 The City Boys website: one long page that works like a camera zooming into the city.
+You start looking at Cairo at night, and every scroll takes you deeper into the main building.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| The scene list (order, scroll length, resting points) | `src/scenes/index.ts` |
+| One folder per scene | `src/scenes/01-city/` … |
+| Brand colours and fonts | `src/styles/tokens.css` |
+| Logos and brand icons (from the brand book, never redrawn) | `src/brand/marks.ts` |
+| The camera (scroll timeline, smooth scroll, settling) | `src/camera/` |
+| Character images (swap freely, keep the names) | `public/characters/` |
+
+## How the camera works
+
+The page has one long scroll track with a fixed stage on top. A single GSAP timeline,
+driven by ScrollTrigger, plays as you scroll. Each scene adds its own moves to that timeline
+through `useSceneTimeline`, and lists its resting points. When the scroll stops between two
+resting points, the camera glides to one: a small push moves on, a tiny nudge slides back.
+
+With "reduce motion" switched on, there is no camera: scenes are plain sections, one under the other.
+
+## Publishing
+
+- `main` is published to GitHub Pages by `.github/workflows/deploy.yml`.
+- Every pull request gets a preview link (`.github/workflows/preview.yml`).

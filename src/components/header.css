@@ -1,0 +1,25 @@
+.site-header {
+  position: fixed; z-index: 80; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: max(22px, env(safe-area-inset-top)) calc(var(--gut) + 8px) 0;
+  pointer-events: none;
+}
+.site-header > * { pointer-events: auto; }
+.brand { color: var(--dust); display: block; }
+.brand-wm { width: 180px; height: auto; aspect-ratio: 1510 / 630; }
+.brand-cb { display: none; width: 44px; height: 44px; }
+@media (max-width: 760px) {
+  .brand-wm { display: none; }
+  .brand-cb { display: block; }
+}
+.cta {
+  font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: -.02em;
+  text-decoration: none; color: var(--asphalt); background: var(--orange);
+  padding: 11px 18px 10px; line-height: 1; white-space: nowrap;
+  /* hand-torn tape ends */
+  clip-path: polygon(2% 6%, 98% 0, 100% 50%, 97% 100%, 1% 94%, 0 48%);
+  transition: background .2s, transform .2s;
+}
+.cta:hover { background: var(--gold); transform: rotate(-1.5deg); }
+.cta span { display: inline-block; transition: transform .2s; }
+.cta:hover span { transform: translateX(3px); }

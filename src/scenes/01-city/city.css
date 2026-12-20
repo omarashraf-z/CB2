@@ -1,0 +1,130 @@
+/* SCENE 01 · THE CITY */
+
+/*
+  The world box: 1600 × 1000 units, scaled so the whole main building (billboard to street)
+  always fits on screen, while still covering the screen. --u is the size of one world unit.
+*/
+.world {
+  --u: min(max(100vw / 1600, 100lvh / 1000), 100lvh / 920);
+  position: absolute;
+  left: 50%;
+  bottom: calc(-40 * var(--u));
+  width: calc(1600 * var(--u));
+  height: calc(1000 * var(--u));
+  margin-left: calc(-800 * var(--u));
+}
+.world-layer {
+  position: absolute;
+  inset: 0;
+  /* zoom towards the banner on the main building */
+  transform-origin: 50% 50%;
+}
+.world .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* marker note pointing at the billboard */
+.city-note {
+  position: absolute;
+  left: calc(1052 * var(--u));
+  top: calc(96 * var(--u));
+  margin: 0;
+  color: var(--dust);
+  font-size: calc(40 * var(--u));
+  line-height: 1;
+  transform: rotate(-7deg);
+  white-space: nowrap;
+}
+.city-note-arrow {
+  position: absolute;
+  left: calc(-96 * var(--u));
+  top: calc(30 * var(--u));
+  width: calc(110 * var(--u));
+  height: auto;
+  overflow: visible;
+}
+.city-note-arrow path {
+  fill: none;
+  stroke: var(--dust);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--dust);
+  z-index: 5;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .8);
+}
+.scroll-cue svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  animation: cue 1.6s var(--ease-cam) infinite;
+}
+@media (max-width: 760px) {
+  /* no room for the note on phones; the cue sits above the viewfinder labels */
+  .city-note { display: none; }
+  .scroll-cue { bottom: 52px; }
+}
+@keyframes cue { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+
+/* ---------- idle life of the city ----------
+   Everything runs in steps (8–12 drawings a second), like hand-drawn animation.
+   It also keeps repaints low: smooth 60 fps loops on a big drawing are expensive. */
+.scene-city .stars path { animation: twinkle 3.2s steps(2, jump-none) infinite; }
+@keyframes twinkle { 50% { opacity: .25; } }
+
+.scene-city .bulb { animation: chase 1.2s steps(1, end) infinite; }
+.scene-city .bulb.b1 { animation-delay: -.4s; }
+.scene-city .bulb.b2 { animation-delay: -.8s; }
+@keyframes chase { 0% { fill: var(--gold); } 33% { fill: #5a3a10; } }
+
+.scene-city .neon {
+  filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 9px var(--orange));
+  animation: neon 6s linear infinite;
+}
+@keyframes neon {
+  0%, 18%, 22%, 61%, 63%, 100% { opacity: 1; }
+  20%, 62% { opacity: .35; }
+}
+.scene-city .beams path { animation: beam 4s steps(24) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes beam { from { transform: rotate(-4deg); opacity: .7; } to { transform: rotate(4deg); opacity: 1; } }
+.scene-city .bb-halo { animation: halo 3s steps(18) infinite alternate; }
+@keyframes halo { from { opacity: .75; } to { opacity: 1; } }
+
+.scene-city .flicker { animation: flick 9s steps(1, end) infinite; }
+@keyframes flick { 0%, 70% { fill: var(--gold); } 71%, 86% { fill: #16120f; } }
+
+.scene-city .sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 2.8s steps(8) infinite alternate; }
+@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+.scene-city .portal-glow { animation: halo 2.2s steps(12) infinite alternate; }
+.scene-city .portal-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: spark 3s steps(24) infinite; }
+@keyframes spark { 0%, 100% { transform: scale(.8) rotate(0); } 50% { transform: scale(1.15) rotate(45deg); } }
+
+.scene-city .beacon { animation: twinkle 1.4s steps(2, jump-none) infinite; }
+.scene-city .lamp-glow { animation: halo 2.6s steps(10) infinite alternate; }
+
+.scene-city .microbus { animation: drive 17s steps(204) infinite; }
+@keyframes drive { from { transform: translateX(-560px); } to { transform: translateX(2200px); } }
+
+/* rest the idle life once the camera has moved on, and for reduced motion */
+.scene-city.is-past *,
+html[data-motion="reduced"] .scene-city * { animation-play-state: paused !important; }
+html[data-motion="reduced"] .scene-city .microbus { animation: none; transform: translateX(640px); }
+html[data-motion="reduced"] .scroll-cue { display: none; }

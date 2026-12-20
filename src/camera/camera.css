@@ -1,0 +1,26 @@
+/* Full motion: one sticky stage, scenes stacked on top of each other, the scroll drives the camera. */
+.journey {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100lvh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+.stage > .scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Reduced motion: no camera. Scenes are plain sections, one under the other. */
+.stack > .scene {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+/* Set by the camera while scrolling: big layers move on the GPU, then redraw sharp at rest.
+   Scenes mark their moving layers with [data-layer]. */
+.cam-moving [data-layer] { will-change: transform; }

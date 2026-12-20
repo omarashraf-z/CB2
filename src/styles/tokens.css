@@ -1,0 +1,59 @@
+/* Cityboys Identity OS v6.0: brand tokens. Change colours and fonts here only. */
+@font-face {
+  font-family: "ZT Nature";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/zt-nature.woff2") format("woff2");
+}
+@font-face {
+  font-family: "ZT Nature";
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../assets/fonts/zt-nature-black-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/space-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/space-mono-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Gochi Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/gochi-hand.woff2") format("woff2");
+}
+
+:root {
+  /* palette: Asphalt carries the weight, Dust the information, Orange interrupts */
+  --asphalt: #0A0A0A;
+  --asphalt-2: #151413;
+  --orange: #FF5411;
+  --orange-deep: #C73800;
+  --dust: #F2EEE6;
+  --burnt: #72220C;
+  --smoke: #8A857E;
+  --gold: #FFBD10;
+
+  --display: "ZT Nature", "Helvetica Neue", Arial, sans-serif;
+  --body: "ZT Nature", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Gochi Hand", "Marker Felt", cursive;
+  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --track-display: -0.05em;
+  --lead-display: 0.88;
+
+  --gut: clamp(16px, 4vw, 48px);
+  --ease-cam: cubic-bezier(.65, 0, .35, 1);
+
+  /* film grain, 4–8% per the book */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
