@@ -1,0 +1,10 @@
+{
+  "_note": "The boys, in the order the camera visits them. image: a file in public/characters/. window: which window of the main building they live in (L or R column, floor 0 at the top to 3). room: which room drawing to use (model, director, designer, photographer, stylist). name can stay empty.",
+  "characters": [
+    { "id": "model", "name": "", "job": "model", "image": "character-1.png", "window": "L1", "room": "model", "line": "always camera-ready. the ball stays." },
+    { "id": "director", "name": "", "job": "director", "image": "character-2.png", "window": "R1", "room": "director", "line": "calls action. calls lunch. calls the shots." },
+    { "id": "designer", "name": "", "job": "designer", "image": "character-3.png", "window": "L2", "room": "designer", "line": "headphones on. pixels in line." },
+    { "id": "photographer", "name": "", "job": "photographer", "image": "character-4.png", "window": "R2", "room": "photographer", "line": "every frame is a decision." },
+    { "id": "stylist", "name": "", "job": "stylist", "image": "character-5.png", "window": "L3", "room": "stylist", "line": "the fit was sent from above." }
+  ]
+}
