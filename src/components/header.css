@@ -23,3 +23,23 @@
 .cta:hover { background: var(--gold); transform: rotate(-1.5deg); }
 .cta span { display: inline-block; transition: transform .2s; }
 .cta:hover span { transform: translateX(3px); }
+
+/* Instagram / TikTok: round sticker slaps beside the call to action, tilted a little */
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.social {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--dust); color: var(--asphalt);
+  box-shadow: 0 0 0 2.5px var(--asphalt);
+  transform: rotate(-6deg);
+  transition: background .2s, transform .2s;
+}
+.social:nth-child(2) { transform: rotate(5deg); }
+.social svg { width: 20px; height: 20px; }
+.social:hover, .social:focus-visible { background: var(--gold); transform: rotate(0) scale(1.08); }
+@media (max-width: 760px) {
+  .header-actions { gap: 7px; }
+  .social { width: 34px; height: 34px; }
+  .social svg { width: 17px; height: 17px; }
+  .cta { font-size: 14px; padding: 10px 14px 9px; }
+}

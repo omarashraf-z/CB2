@@ -1,9 +1,11 @@
+import { useRef } from 'react'
 import { useSceneTimeline } from '../../camera/Camera'
 import { focus, measure } from '../../camera/world'
 import { Mark } from '../../brand/Mark'
 import { boyFull } from '../../brand/marks'
 import site from '../../content/site.json'
 import { fn, nearShot, PORTAL } from '../04-work/WorkScene'
+import { ContactForm } from './ContactForm'
 import './contact.css'
 
 const OUT = 0.25 // the work fades, the flash, the tunnel in reverse
@@ -24,16 +26,7 @@ export const contactRests = [contactLength]
 
 const c = site.contact
 
-/** Where the contact links go. Empty values are left out. */
-function links() {
-  const out: { label: string; href: string; kind: string }[] = []
-  if (c.email) out.push({ label: c.email, href: `mailto:${c.email}`, kind: 'email' })
-  if (c.instagram) out.push({ label: `@${c.instagram}`, href: `https://instagram.com/${c.instagram}`, kind: 'instagram' })
-  if (c.tiktok) out.push({ label: `@${c.tiktok}`, href: `https://www.tiktok.com/@${c.tiktok}`, kind: 'tiktok' })
-  if (c.whatsapp) out.push({ label: 'whatsapp', href: `https://wa.me/${c.whatsapp}`, kind: 'whatsapp' })
-  return out
-}
-/** The big button: email if there is one, otherwise an Instagram message. */
+/** Without an email set, the big button falls back to an Instagram message (or WhatsApp). */
 function mainHref() {
   if (c.email) return `mailto:${c.email}?subject=${encodeURIComponent('A gig for the boys')}`
   if (c.instagram) return `https://ig.me/m/${c.instagram}`
@@ -73,7 +66,7 @@ export function ContactScene() {
       .to('.contact-boy', { translate: '0px 0px', duration: 0.25, ease: 'back.out(1.6)' }, OUT + BACK + HOME * 0.8)
   })
 
-  const list = links()
+  const formRef = useRef<HTMLDialogElement>(null)
   return (
     <section className="scene scene-contact" id="scene-contact" aria-labelledby="contact-title">
       <div className="contact-wrap">
@@ -83,19 +76,15 @@ export function ContactScene() {
         <p className="tape">{c.label}</p>
         <h2 id="contact-title" className="contact-title">{c.title}</h2>
         <p className="contact-body">{c.body}</p>
-        <a className="contact-cta" href={mainHref()} target={mainHref().startsWith('mailto') ? undefined : '_blank'} rel="noreferrer">
-          {c.cta} <span aria-hidden="true">→</span>
-        </a>
-        {list.length > 0 && (
-          <ul className="contact-links" aria-label="Find the boys">
-            {list.map((l) => (
-              <li key={l.kind}>
-                <a href={l.href} target={l.kind === 'email' ? undefined : '_blank'} rel="noreferrer">
-                  <span className="label">{l.kind}</span> {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        {c.email ? (
+          // with an email set, the big button opens the form: name, phone, message → Gmail
+          <button type="button" className="contact-cta" onClick={() => formRef.current?.showModal()}>
+            {c.cta} <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <a className="contact-cta" href={mainHref()} target="_blank" rel="noreferrer">
+            {c.cta} <span aria-hidden="true">→</span>
+          </a>
         )}
         <p className="contact-note hand" aria-hidden="true">{c.note}</p>
         <p className="contact-foot label">
@@ -104,6 +93,7 @@ export function ContactScene() {
         </p>
       </div>
       </div>
+      {c.email && <ContactForm ref={formRef} />}
     </section>
   )
 }
