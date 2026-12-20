@@ -95,7 +95,9 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     }
 
     // --- Lenis only animates the camera's glides. Scroll input is handled below: one scroll, one stop. ---
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: false, syncTouch: false })
+    // virtualScroll → false: Lenis ignores wheel/touch/keys entirely (it would otherwise stop a
+    // running glide or snap on every wheel event); it only animates the scroll positions we give it.
+    const lenis = new Lenis({ autoRaf: false, smoothWheel: false, syncTouch: false, virtualScroll: () => false })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (time: number) => lenis.raf(time * 1000)
@@ -197,6 +199,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
           gliding = false
           root.classList.remove('cam-moving')
           releaseWhenQuiet()
+          anchor = zoneAt(target) ? target : null
         },
       })
     }
@@ -225,6 +228,44 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     }
     const clampTo = ([a, b]: [number, number], y: number) => Math.min(b, Math.max(a, y))
 
+    // Snapping in the free stretch: scroll freely, and when you stop, ease gently onto the
+    // nearest stop (a project), like a photo carousel. A new scroll interrupts it at any time.
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+    let snapTimer = 0
+    const nearestStopIn = ([a, b]: [number, number], y: number) => {
+      const pts = restPx().filter((p) => p >= a - 2 && p <= b + 2)
+      return pts.length ? pts.reduce((m, p) => (Math.abs(p - y) < Math.abs(m - y) ? p : m)) : y
+    }
+    // the project the strip last settled on: a clear push away from it moves on to the next one
+    let anchor: number | null = null
+    const snapTo = (zone: [number, number], toward: number) => {
+      clearTimeout(snapTimer)
+      const pts = restPx().filter((p) => p >= zone[0] - 2 && p <= zone[1] + 2)
+      let target = nearestStopIn(zone, toward)
+      const from = anchor !== null && anchor >= zone[0] - 2 && anchor <= zone[1] + 2 ? anchor : null
+      const gap = pts.length > 1 ? Math.abs(pts[1] - pts[0]) : Infinity
+      if (from !== null && Math.abs(target - from) < 2 && Math.abs(toward - from) > gap * 0.15) {
+        // pushed past a nudge but not halfway: still go to the next project that way
+        const dir = Math.sign(toward - from)
+        target = (dir > 0 ? pts.find((p) => p > from + 2) : [...pts].reverse().find((p) => p < from - 2)) ?? target
+      }
+      anchor = target
+      const distance = Math.abs(target - scrollY)
+      if (distance < 2) { freeTarget = null; return }
+      freeTarget = target
+      lenis.scrollTo(target, {
+        duration: Math.min(0.75, Math.max(0.35, distance / 900)),
+        easing: easeOut,
+        force: true,
+        onComplete: () => { freeTarget = null },
+      })
+    }
+    /** After the wheel goes quiet, settle on the project the scroll was heading for. */
+    const snapSoon = (zone: [number, number]) => {
+      clearTimeout(snapTimer)
+      snapTimer = window.setTimeout(() => snapTo(zone, freeTarget ?? scrollY), 150)
+    }
+
     // A dialog (the contact form) is open: the camera holds still and the page doesn't scroll
     // behind it. Only the dialog itself may scroll, if it's taller than a small phone screen.
     const openDialog = () => document.querySelector<HTMLDialogElement>('dialog[open]')
@@ -251,6 +292,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         // at the end of the strip, only a new scroll leaves it (a long swipe just stops there)
         if (leaving) { if (newGesture) { freeTarget = null; step(Math.sign(dy), pos) } return }
         freeTo(clampTo(zone, pos + dy))
+        snapSoon(zone)
         return
       }
       step(Math.sign(dy))
@@ -261,6 +303,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     let touchZone: [number, number] | undefined
     let samples: { t: number; y: number }[] = []
     const onTouchStart = (e: TouchEvent) => {
+      clearTimeout(snapTimer)
       touchY = e.touches.length === 1 && !modalOpen() ? e.touches[0].clientY : null
       touchFrom = scrollY
       touchZone = locked ? undefined : zoneAt(scrollY)
@@ -294,10 +337,14 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     }
     const onTouchEnd = () => {
       // a flick in the free stretch keeps the strip coasting a little, like a normal page
-      if (touchZone && samples.length > 1) {
-        const a = samples[0], b = samples[samples.length - 1]
-        const v = (b.y - a.y) / Math.max(1, b.t - a.t) // px per ms
-        if (Math.abs(v) > 0.2) freeTo(clampTo(touchZone, scrollY + v * 280))
+      // the strip settles on the project the flick was heading for (or the nearest one)
+      if (touchZone) {
+        let v = 0
+        if (samples.length > 1) {
+          const a = samples[0], b = samples[samples.length - 1]
+          v = (b.y - a.y) / Math.max(1, b.t - a.t) // px per ms
+        }
+        snapTo(touchZone, clampTo(touchZone, scrollY + (Math.abs(v) > 0.2 ? v * 280 : 0)))
       }
       touchY = null
       touchZone = undefined
@@ -338,7 +385,9 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         root.classList.remove('cam-moving')
         const st = triggerRef.current
         if (!st || gliding || scrollY < st.start - 2 || scrollY > st.end + 2) return
-        if (freeTarget !== null || zoneAt(scrollY)) return // free stretch: stay where it stopped
+        if (freeTarget !== null) return // free stretch: its own snap handles it
+        const zone = zoneAt(scrollY)
+        if (zone) { snapTo(zone, scrollY); return } // e.g. after dragging the scrollbar
         const pts = restPx()
         if (!pts.length) return
         const nearest = pts.reduce((a, b) => (Math.abs(b - scrollY) < Math.abs(a - scrollY) ? b : a))
@@ -362,6 +411,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       removeEventListener('scroll', onScroll)
       clearTimeout(quietTimer)
       clearTimeout(settleTimer)
+      clearTimeout(snapTimer)
       gsap.ticker.remove(watchZoom)
       cancelAnimationFrame(rePromote)
       glideRef.current = null
