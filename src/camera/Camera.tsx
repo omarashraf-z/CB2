@@ -159,12 +159,30 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       if (since >= QUIET) locked = false
       else quietTimer = window.setTimeout(releaseWhenQuiet, QUIET - since + 10)
     }
+    // While the camera moves, the world layers get a GPU layer (smooth). The GPU keeps the drawing
+    // at the size it had when the move started; when the camera then zooms far *out*, that copy
+    // becomes huge and the screen can go black while the GPU catches up. So: whenever the zoom has
+    // shrunk by a third since the layers were handed over, hand them over again at the new size.
+    const mainLayer = () => document.querySelector<HTMLElement>('[data-layer="main"]')
+    const zoom = () => { const el = mainLayer(); return el ? Number(gsap.getProperty(el, 'scaleX')) || 1 : 1 }
+    let promotedAt = 1
+    let rePromote = 0
+    const promote = () => { root.classList.add('cam-moving'); promotedAt = zoom() }
+    const watchZoom = () => {
+      if (!root.classList.contains('cam-moving') || rePromote) return
+      if (zoom() < promotedAt / 1.5) {
+        root.classList.remove('cam-moving')
+        rePromote = requestAnimationFrame(() => { rePromote = 0; if (gliding) promote() })
+      }
+    }
+    gsap.ticker.add(watchZoom)
+
     const glide = (target: number, duration?: number) => {
       const distance = Math.abs(target - scrollY) / unit()
       if (distance < 0.002) return
       locked = true
       gliding = true
-      root.classList.add('cam-moving')
+      promote()
       lenis.scrollTo(target, {
         duration: duration ?? glideTime(distance),
         easing: easeInOut,
@@ -231,7 +249,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     let settleTimer = 0
     const onScroll = () => {
       if (gliding) return
-      root.classList.add('cam-moving')
+      promote()
       clearTimeout(settleTimer)
       settleTimer = window.setTimeout(() => {
         root.classList.remove('cam-moving')
@@ -260,6 +278,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       removeEventListener('scroll', onScroll)
       clearTimeout(quietTimer)
       clearTimeout(settleTimer)
+      gsap.ticker.remove(watchZoom)
+      cancelAnimationFrame(rePromote)
       glideRef.current = null
       root.classList.remove('cam-moving')
       ctx.revert()

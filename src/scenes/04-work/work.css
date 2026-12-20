@@ -32,10 +32,6 @@
   background: var(--dust);
 }
 
-/* While you're inside, the city is parked: still drawn under the screening room, but it doesn't
-   take a GPU layer each time the strip moves. */
-.cam-moving .scene-city.is-parked [data-layer] { will-change: auto; }
-
 /* ---------- inside: the screening room ---------- */
 .work-room {
   position: absolute;

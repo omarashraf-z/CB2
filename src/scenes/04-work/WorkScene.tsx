@@ -17,9 +17,9 @@ const IN = APPROACH + DIVE + ARRIVE
 export const workLength = IN + (PROJECTS.length - 1) * STEP
 export const workRests = PROJECTS.map((_, i) => IN + i * STEP)
 
-const PORTAL = { x: MAIN.portal.x + MAIN.portal.w / 2, y: MAIN.portal.y + MAIN.portal.h / 2 }
+export const PORTAL = { x: MAIN.portal.x + MAIN.portal.w / 2, y: MAIN.portal.y + MAIN.portal.h / 2 }
 
-/** The glowing window, big on screen. (Scene 05 uses it to pull back out.) */
+/** The glowing window, big on screen. (Scene 05 starts its pull-back from a share of it.) */
 export function nearShot() {
   const m = measure()
   const scale = Math.min((0.72 * m.vh) / (MAIN.portal.h * m.u), (0.8 * m.vw) / (MAIN.portal.w * m.u))
@@ -31,7 +31,7 @@ export function nearShot() {
  * draw (a huge zoom left the screen black for a moment when coming back out).
  */
 function throughShot() {
-  return focus(PORTAL.x, PORTAL.y + 10, nearShot().scale * 2.4)
+  return focus(PORTAL.x, PORTAL.y + 10, nearShot().scale * 1.7)
 }
 export const fn = (f: () => { scale: number; x: number; y: number }) => ({ scale: () => f().scale, x: () => f().x, y: () => f().y })
 
@@ -90,9 +90,8 @@ export function WorkScene() {
       .to('.tunnel .arch', { scale: 5, autoAlpha: 0, stagger: 0.06, duration: 0.42, ease: 'power2.in' }, APPROACH + DIVE * 0.34)
       .to('.tunnel-flash', { autoAlpha: 1, duration: 0.08, ease: 'power1.in' }, D - 0.08)
       // inside: the city is gone, the work is here
-      // the city stays drawn ("parked") under the screening room, so coming back out is instant
-      .set('.scene-about, .scene-boys', { autoAlpha: 0 }, D)
-      .set('.scene-city', { className: 'scene scene-city is-parked' }, D)
+      // inside: the city is switched off (nothing to draw behind the screening room)
+      .set('.scene-city, .scene-about, .scene-boys', { autoAlpha: 0 }, D)
       .set('.work-room', { autoAlpha: 1 }, D)
       .to('.tunnel', { autoAlpha: 0, duration: 0.05 }, D)
       .to('.tunnel-flash', { autoAlpha: 0, duration: 0.25, ease: 'power1.out' }, D)
