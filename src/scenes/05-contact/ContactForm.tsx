@@ -59,7 +59,7 @@ export const ContactForm = forwardRef<HTMLDialogElement>(function ContactForm(_,
             placeholder="the gig, the dates, the vibe…" />
         </label>
 
-        <button type="submit" className="contact-cta hit-send">send it via gmail <span aria-hidden="true">→</span></button>
+        <button type="submit" className="contact-cta hit-send">send</button>
         <p className="hit-alt">
           gmail opens with your message ready. just press send.{' '}
           <a href={links.mailto} onClick={(e) => { const f = e.currentTarget.closest('form'); if (f && !f.reportValidity()) e.preventDefault() }}>

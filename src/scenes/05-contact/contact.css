@@ -53,29 +53,6 @@
 .contact-cta span { display: inline-block; transition: transform .2s; }
 .contact-cta:hover span { transform: translateX(4px); }
 
-/* links as sticker slaps */
-.contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
-.contact-links a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  text-decoration: none;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 17px;
-  letter-spacing: -.02em;
-  background: var(--gold);
-  color: var(--asphalt);
-  padding: 7px 12px 6px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 3px var(--dust);
-  transform: rotate(-2deg);
-  transition: transform .2s;
-}
-.contact-links li:nth-child(even) a { transform: rotate(1.5deg); background: var(--dust); box-shadow: 0 0 0 3px var(--gold); }
-.contact-links a:hover { transform: rotate(0) scale(1.04); }
-.contact-links .label { font-size: 9px; opacity: .7; }
-
 .contact-note {
   position: absolute;
   right: 26px;
@@ -151,7 +128,11 @@ html[data-motion="reduced"] .contact-wrap { width: min(560px, 100%); }
   overflow: auto;
   overscroll-behavior: contain;
 }
-.hit-form::backdrop { background: rgba(10, 10, 10, .72); }
+.hit-form::backdrop {
+  background: rgba(10, 10, 10, .45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
 .hit-form form { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 30px 28px 26px; }
 .hit-close {
   position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
