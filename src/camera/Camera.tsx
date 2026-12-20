@@ -44,8 +44,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
   const lenisRef = useRef<Lenis | null>(null)
   const restsRef = useRef<number[]>([])
   const triggerRef = useRef<ScrollTrigger | null>(null)
-  // true while the camera glides on its own (settling, or a button's jump): the settle stands aside
-  const glidingRef = useRef(false)
+  // glides the camera to a scroll position (set up in the effect below); used by goTo too
+  const glideRef = useRef<((target: number, duration?: number) => void) | null>(null)
 
   const total = scenes.reduce((s, sc) => s + sc.length, 0)
 
@@ -62,8 +62,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         const startAt = scenes.slice(0, idx).reduce((s, sc) => s + sc.length, 0)
         const unit = (st.end - st.start) / total
         const target = st.start + (startAt + (scenes[idx].rests[0] ?? 0)) * unit
-        glidingRef.current = true
-        lenisRef.current.scrollTo(target, { duration: 2.4, easing: easeInOut, onComplete: () => { glidingRef.current = false } })
+        glideRef.current?.(target, 2.4)
       } else {
         document.getElementById(`scene-${id}`)?.scrollIntoView({ behavior: 'auto' })
       }
@@ -89,8 +88,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       return () => removeEventListener('scroll', onScroll)
     }
 
-    // --- smooth wheel scrolling. Touch keeps the phone's own scrolling. ---
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9 })
+    // --- Lenis only animates the camera's glides. Scroll input is handled below: one scroll, one stop. ---
+    const lenis = new Lenis({ autoRaf: false, smoothWheel: false, syncTouch: false })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (time: number) => lenis.raf(time * 1000)
@@ -121,7 +120,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         start: 'top top',
         end: 'bottom bottom',
         animation: master,
-        scrub: 0.5,
+        // a touch of smoothing on top of the glide
+        scrub: 0.25,
         // scenes may size their moves from the screen: recompute them on resize
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -134,64 +134,128 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       })
     }, trackRef)
 
-    let lastY = scrollY
-    let dir = 1
-    // While the camera moves, layers get their own GPU layer (smooth); at rest they redraw sharp.
+    // ---------------------------------------------------------------------------------------------
+    // One scroll = one stop. Any wheel notch, trackpad flick, swipe or arrow key moves the camera
+    // all the way to the next resting point; it never stops in between. While it moves (and while
+    // a trackpad is still coasting) further input is ignored, so one gesture never skips a stop.
+    // ---------------------------------------------------------------------------------------------
     const root = document.documentElement
-    let restTimer = 0
-    const onScroll = () => {
-      if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1
-      lastY = scrollY
-      root.classList.add('cam-moving')
-      clearTimeout(restTimer)
-      // a smooth wheel scroll is "done" once it is a few pixels from its target;
-      // native touch momentum has no target, so wait for the scroll events to stop
-      const almostThere = lenis.isScrolling === 'smooth' && Math.abs(lenis.targetScroll - lenis.animatedScroll) < 6
-      restTimer = window.setTimeout(() => {
-        root.classList.remove('cam-moving')
-        settle()
-      }, almostThere ? 60 : 180)
-    }
-    addEventListener('scroll', onScroll, { passive: true })
+    const unit = () => { const st = triggerRef.current; return st ? (st.end - st.start) / total : 1 }
+    const restPx = () => { const st = triggerRef.current; return st ? restsRef.current.map((r) => st.start + r * unit()) : [] }
 
-    // --- soft settle: when scrolling stops between two resting points, glide to one ---
-    const settle = () => {
-      const st = triggerRef.current
-      if (!st || glidingRef.current) return
-      const y = scrollY
-      if (y < st.start - 2 || y > st.end + 2) return
-      const unit = (st.end - st.start) / total
-      const pts = restsRef.current.map((r) => st.start + r * unit)
-      const lo = Math.max(...pts.filter((p) => p <= y + 1), -Infinity)
-      const hi = Math.min(...pts.filter((p) => p >= y - 1), Infinity)
-      if (Math.abs(lo - y) <= 2 || Math.abs(hi - y) <= 2) return
-      let target: number
-      if (!isFinite(lo)) target = hi
-      else if (!isFinite(hi)) target = lo
-      else {
-        // lean towards the direction of travel: one wheel notch or a short swipe is enough to
-        // move on; only tiny accidental nudges slide back
-        const nudge = Math.min((hi - lo) * 0.1, 60)
-        target = dir > 0 ? (y - lo > nudge ? hi : lo) : hi - y > nudge ? lo : hi
-      }
-      const distance = Math.abs(target - y) / unit
-      glidingRef.current = true
+    let locked = false // a glide is running, or input is still coming in from the last gesture
+    let gliding = false
+    let lastInput = 0
+    let quietTimer = 0
+    const QUIET = 240 // ms without input before the next gesture counts
+    const releaseWhenQuiet = () => {
+      clearTimeout(quietTimer)
+      const since = performance.now() - lastInput
+      if (since >= QUIET) locked = false
+      else quietTimer = window.setTimeout(releaseWhenQuiet, QUIET - since + 10)
+    }
+    const glide = (target: number, duration?: number) => {
+      const distance = Math.abs(target - scrollY) / unit()
+      if (distance < 0.002) return
+      locked = true
+      gliding = true
+      root.classList.add('cam-moving')
       lenis.scrollTo(target, {
-        duration: Math.min(1.8, Math.max(0.7, distance * 1.6)),
+        duration: duration ?? Math.min(2.2, Math.max(1, 0.9 + distance * 0.45)),
         easing: easeInOut,
-        onComplete: () => { glidingRef.current = false },
+        force: true,
+        lock: true,
+        onComplete: () => {
+          gliding = false
+          root.classList.remove('cam-moving')
+          releaseWhenQuiet()
+        },
       })
     }
-    // a new wheel or touch cancels the glide, so the user is never fighting the camera
-    const cancelGlide = () => { glidingRef.current = false }
-    addEventListener('wheel', cancelGlide, { passive: true })
-    addEventListener('touchstart', cancelGlide, { passive: true })
+    glideRef.current = glide
+
+    const step = (dir: number) => {
+      const y = scrollY
+      const pts = restPx()
+      const target = dir > 0 ? pts.find((p) => p > y + 2) : [...pts].reverse().find((p) => p < y - 2)
+      if (target !== undefined) glide(target)
+    }
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return // pinch-to-zoom on a trackpad
+      e.preventDefault()
+      lastInput = performance.now()
+      if (locked) return
+      if (Math.abs(e.deltaY) < 1 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
+      step(Math.sign(e.deltaY))
+    }
+
+    let touchY: number | null = null
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null }
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null || e.touches.length !== 1) return
+      e.preventDefault()
+      lastInput = performance.now()
+      const dy = touchY - e.touches[0].clientY
+      if (!locked && Math.abs(dy) > 24) {
+        step(Math.sign(dy))
+        touchY = null
+      }
+    }
+    const onTouchEnd = () => { touchY = null; lastInput = 0 }
+
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return
+      let dir = 0
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1
+      else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault()
+        const pts = restPx()
+        if (!locked && pts.length) glide(e.key === 'Home' ? pts[0] : pts[pts.length - 1], 2.4)
+        return
+      }
+      if (!dir) return
+      e.preventDefault()
+      if (!locked) step(dir)
+    }
+
+    // Scrolling some other way (dragging the scrollbar, find in page): when it stops,
+    // settle on the nearest resting point.
+    let settleTimer = 0
+    const onScroll = () => {
+      if (gliding) return
+      root.classList.add('cam-moving')
+      clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(() => {
+        root.classList.remove('cam-moving')
+        const st = triggerRef.current
+        if (!st || gliding || scrollY < st.start - 2 || scrollY > st.end + 2) return
+        const pts = restPx()
+        if (!pts.length) return
+        const nearest = pts.reduce((a, b) => (Math.abs(b - scrollY) < Math.abs(a - scrollY) ? b : a))
+        if (Math.abs(nearest - scrollY) > 2) glide(nearest)
+      }, 180)
+    }
+
+    addEventListener('wheel', onWheel, { passive: false })
+    addEventListener('touchstart', onTouchStart, { passive: true })
+    addEventListener('touchmove', onTouchMove, { passive: false })
+    addEventListener('touchend', onTouchEnd, { passive: true })
+    addEventListener('keydown', onKey)
+    addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
-      removeEventListener('wheel', cancelGlide)
-      removeEventListener('touchstart', cancelGlide)
+      removeEventListener('wheel', onWheel)
+      removeEventListener('touchstart', onTouchStart)
+      removeEventListener('touchmove', onTouchMove)
+      removeEventListener('touchend', onTouchEnd)
+      removeEventListener('keydown', onKey)
       removeEventListener('scroll', onScroll)
-      clearTimeout(restTimer)
+      clearTimeout(quietTimer)
+      clearTimeout(settleTimer)
+      glideRef.current = null
       root.classList.remove('cam-moving')
       ctx.revert()
       triggerRef.current = null

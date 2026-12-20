@@ -19,10 +19,7 @@
 .vf-rec::before {
   content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
   background: var(--orange); margin-right: 7px; vertical-align: -1px;
-  animation: rec 1.2s steps(1, end) infinite;
 }
-@keyframes rec { 50% { opacity: 0; } }
-html[data-motion="reduced"] .vf-rec::before { animation: none; }
 @media (max-width: 760px) {
   .vf-coords { display: none; }
   .vf-bottom { font-size: 9px; gap: 10px; }

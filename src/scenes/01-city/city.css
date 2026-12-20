@@ -74,57 +74,14 @@
   stroke: currentColor;
   stroke-width: 2.5;
   stroke-linecap: square;
-  animation: cue 1.6s var(--ease-cam) infinite;
 }
 @media (max-width: 760px) {
   /* no room for the note on phones; the cue sits above the viewfinder labels */
   .city-note { display: none; }
   .scroll-cue { bottom: 52px; }
 }
-@keyframes cue { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
 
-/* ---------- idle life of the city ----------
-   Everything runs in steps (8–12 drawings a second), like hand-drawn animation.
-   It also keeps repaints low: smooth 60 fps loops on a big drawing are expensive. */
-.scene-city .stars path { animation: twinkle 3.2s steps(2, jump-none) infinite; }
-@keyframes twinkle { 50% { opacity: .25; } }
+/* The city is still: no idle animation. The neon keeps a static glow. */
+.scene-city .neon { filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 9px var(--orange)); }
 
-.scene-city .bulb { animation: chase 1.2s steps(1, end) infinite; }
-.scene-city .bulb.b1 { animation-delay: -.4s; }
-.scene-city .bulb.b2 { animation-delay: -.8s; }
-@keyframes chase { 0% { fill: var(--gold); } 33% { fill: #5a3a10; } }
-
-.scene-city .neon {
-  filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 9px var(--orange));
-  animation: neon 6s linear infinite;
-}
-@keyframes neon {
-  0%, 18%, 22%, 61%, 63%, 100% { opacity: 1; }
-  20%, 62% { opacity: .35; }
-}
-.scene-city .beams path { animation: beam 4s steps(24) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes beam { from { transform: rotate(-4deg); opacity: .7; } to { transform: rotate(4deg); opacity: 1; } }
-.scene-city .bb-halo { animation: halo 3s steps(18) infinite alternate; }
-@keyframes halo { from { opacity: .75; } to { opacity: 1; } }
-
-.scene-city .flicker { animation: flick 9s steps(1, end) infinite; }
-@keyframes flick { 0%, 70% { fill: var(--gold); } 71%, 86% { fill: #16120f; } }
-
-.scene-city .sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 2.8s steps(8) infinite alternate; }
-@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-
-.scene-city .portal-glow { animation: halo 2.2s steps(12) infinite alternate; }
-.scene-city .portal-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: spark 3s steps(24) infinite; }
-@keyframes spark { 0%, 100% { transform: scale(.8) rotate(0); } 50% { transform: scale(1.15) rotate(45deg); } }
-
-.scene-city .beacon { animation: twinkle 1.4s steps(2, jump-none) infinite; }
-.scene-city .lamp-glow { animation: halo 2.6s steps(10) infinite alternate; }
-
-.scene-city .microbus { animation: drive 17s steps(204) infinite; }
-@keyframes drive { from { transform: translateX(-560px); } to { transform: translateX(2200px); } }
-
-/* rest the idle life once the camera has moved on, and for reduced motion */
-.scene-city.is-past *,
-html[data-motion="reduced"] .scene-city * { animation-play-state: paused !important; }
-html[data-motion="reduced"] .scene-city .microbus { animation: none; transform: translateX(640px); }
 html[data-motion="reduced"] .scroll-cue { display: none; }

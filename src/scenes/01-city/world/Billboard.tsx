@@ -49,7 +49,7 @@ export function Billboard() {
       {/* spotlights shining up on the board */}
       <g className="beams" style={{ mixBlendMode: 'screen' }}>
         {[x + 95, x + w / 2, x + w - 95].map((sx, i) => (
-          <path key={i} d={`M${sx - 8} ${y + h + 2} L${sx - 85} ${y - 40} L${sx + 85} ${y - 40} L${sx + 8} ${y + h + 2}Z`} fill="url(#beam)" style={{ animationDelay: `${i * 0.6}s` }} />
+          <path key={i} d={`M${sx - 8} ${y + h + 2} L${sx - 85} ${y - 40} L${sx + 85} ${y - 40} L${sx + 8} ${y + h + 2}Z`} fill="url(#beam)" />
         ))}
       </g>
 

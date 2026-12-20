@@ -34,7 +34,6 @@ export function Sky() {
         {stars.map((s) => (
           <path
             key={s.i}
-            style={{ animationDelay: `${s.d}s` }}
             d={`M${s.x} ${s.y - s.s}L${s.x + s.s * 0.3} ${s.y}L${s.x} ${s.y + s.s}L${s.x - s.s * 0.3} ${s.y}Z M${s.x - s.s} ${s.y}L${s.x} ${s.y + s.s * 0.3}L${s.x + s.s} ${s.y}L${s.x} ${s.y - s.s * 0.3}Z`}
           />
         ))}

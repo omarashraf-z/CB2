@@ -1,6 +1,6 @@
 import { ellipse, line, rect } from '../../../lib/sketch'
 import { Mark } from '../../../brand/Mark'
-import { cat, cone, koshk, microbus, traffic, tuktuk } from '../../../brand/marks'
+import { cat, cone, koshk, traffic, tuktuk } from '../../../brand/marks'
 import { DUST, GOLD, GROUND, INK, ORANGE, VIEWBOX } from './colors'
 
 function Lamp({ x }: { x: number }) {
@@ -19,7 +19,6 @@ function Lamp({ x }: { x: number }) {
 export function Street() {
   // icons sit on these lines
   const pave = GROUND + 4
-  const road = 952
   return (
     <svg className="layer" viewBox={VIEWBOX} aria-hidden="true">
       <defs>
@@ -53,11 +52,6 @@ export function Street() {
       <Mark mark={cat} x={1218} y={pave - 40} width="35" height="40" color={DUST} />
       <Mark mark={cone} x={1300} y={pave - 30} width="25" height="30" color={ORANGE} />
       <Mark mark={cone} x={1334} y={pave - 30} width="25" height="30" color={ORANGE} />
-
-      {/* the microbus drives past, forever */}
-      <g className="microbus">
-        <Mark mark={microbus} x={0} y={road - 80} width="125" height="80" color={ORANGE} />
-      </g>
     </svg>
   )
 }
