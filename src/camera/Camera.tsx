@@ -36,6 +36,11 @@ export function useSceneTimeline(id: string, build: SceneBuilder) {
   useLayoutEffect(() => register(id, (tl) => ref.current(tl)), [id, register])
 }
 
+/** How long one scroll takes, in seconds, for a move of `distance` screens. Tweak here to speed up or slow down. */
+const glideTime = (distance: number) => Math.min(1.5, Math.max(0.7, 0.6 + distance * 0.3))
+/** Long trips: the header button, Home and End. */
+const LONG_GLIDE = 1.7
+
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]; mode: MotionMode; overlay?: ReactNode; children: ReactNode }) {
@@ -62,7 +67,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         const startAt = scenes.slice(0, idx).reduce((s, sc) => s + sc.length, 0)
         const unit = (st.end - st.start) / total
         const target = st.start + (startAt + (scenes[idx].rests[0] ?? 0)) * unit
-        glideRef.current?.(target, 2.4)
+        glideRef.current?.(target, LONG_GLIDE)
       } else {
         document.getElementById(`scene-${id}`)?.scrollIntoView({ behavior: 'auto' })
       }
@@ -121,7 +126,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         end: 'bottom bottom',
         animation: master,
         // a touch of smoothing on top of the glide
-        scrub: 0.25,
+        scrub: 0.15,
         // scenes may size their moves from the screen: recompute them on resize
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -147,7 +152,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     let gliding = false
     let lastInput = 0
     let quietTimer = 0
-    const QUIET = 240 // ms without input before the next gesture counts
+    const QUIET = 200 // ms without input before the next gesture counts
     const releaseWhenQuiet = () => {
       clearTimeout(quietTimer)
       const since = performance.now() - lastInput
@@ -161,7 +166,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       gliding = true
       root.classList.add('cam-moving')
       lenis.scrollTo(target, {
-        duration: duration ?? Math.min(2.2, Math.max(1, 0.9 + distance * 0.45)),
+        duration: duration ?? glideTime(distance),
         easing: easeInOut,
         force: true,
         lock: true,
@@ -213,7 +218,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       else if (e.key === 'Home' || e.key === 'End') {
         e.preventDefault()
         const pts = restPx()
-        if (!locked && pts.length) glide(e.key === 'Home' ? pts[0] : pts[pts.length - 1], 2.4)
+        if (!locked && pts.length) glide(e.key === 'Home' ? pts[0] : pts[pts.length - 1], LONG_GLIDE)
         return
       }
       if (!dir) return

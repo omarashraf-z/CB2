@@ -25,11 +25,13 @@ export function nearShot() {
   const scale = Math.min((0.72 * m.vh) / (MAIN.portal.h * m.u), (0.8 * m.vw) / (MAIN.portal.w * m.u))
   return focus(PORTAL.x, PORTAL.y, scale)
 }
-/** So close that the window's glow fills the whole screen. */
+/**
+ * Deep into the window. The tunnel covers the screen for most of the dive, so the camera doesn't
+ * need to go all the way in: a moderate zoom looks the same and is far less for the browser to
+ * draw (a huge zoom left the screen black for a moment when coming back out).
+ */
 function throughShot() {
-  const m = measure()
-  const scale = Math.max((1.8 * m.vw) / (MAIN.portal.w * m.u), (1.8 * m.vh) / (MAIN.portal.h * m.u))
-  return focus(PORTAL.x, PORTAL.y + 10, scale)
+  return focus(PORTAL.x, PORTAL.y + 10, nearShot().scale * 2.4)
 }
 export const fn = (f: () => { scale: number; x: number; y: number }) => ({ scale: () => f().scale, x: () => f().x, y: () => f().y })
 
@@ -88,7 +90,9 @@ export function WorkScene() {
       .to('.tunnel .arch', { scale: 5, autoAlpha: 0, stagger: 0.06, duration: 0.42, ease: 'power2.in' }, APPROACH + DIVE * 0.34)
       .to('.tunnel-flash', { autoAlpha: 1, duration: 0.08, ease: 'power1.in' }, D - 0.08)
       // inside: the city is gone, the work is here
-      .set('.scene-city, .scene-about, .scene-boys', { autoAlpha: 0 }, D)
+      // the city stays drawn ("parked") under the screening room, so coming back out is instant
+      .set('.scene-about, .scene-boys', { autoAlpha: 0 }, D)
+      .set('.scene-city', { className: 'scene scene-city is-parked' }, D)
       .set('.work-room', { autoAlpha: 1 }, D)
       .to('.tunnel', { autoAlpha: 0, duration: 0.05 }, D)
       .to('.tunnel-flash', { autoAlpha: 0, duration: 0.25, ease: 'power1.out' }, D)
