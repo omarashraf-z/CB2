@@ -1,0 +1,16 @@
+{
+  "_note": "Placeholder copy, written in the brand voice from the brand book. Replace it with the real text. Titles in sentence case, body in lowercase.",
+  "about": {
+    "label": "about",
+    "title": "The culture came first.",
+    "body": "a bunch of creatives from different sides of the city. one crew. sleeves rolled up, keen eye on. cityboys started with people already making things, knowing people and going places. the agency came after.",
+    "note": "make from what's already here."
+  },
+  "who": {
+    "label": "who we are",
+    "title": "One crew. Every side of the city.",
+    "roles": ["photographers", "directors", "designers", "stylists", "models", "producers", "editors", "graffiti artists"],
+    "body": "campaigns, films and images made from cairo's people and places, by a crew that lives in it. from sketch to shoot, under one roof.",
+    "note": "meet the boys ↓"
+  }
+}

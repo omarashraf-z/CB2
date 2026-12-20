@@ -10,3 +10,4 @@
 }
 .next-card .hand { color: var(--gold); font-size: 22px; }
 html[data-motion="reduced"] .scene-next { background: var(--asphalt-2); }
+html[data-motion="full"] .next-card { opacity: 0; visibility: hidden; translate: 0 30px; }

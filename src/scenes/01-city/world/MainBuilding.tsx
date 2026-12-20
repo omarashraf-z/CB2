@@ -29,6 +29,15 @@ function Window({ cx, y, lit, seed }: { cx: number; y: number; lit: boolean; see
       <path d={rect(x - 7, y - 7, w + 14, h + 14, { seed, amp: 0.8, step: 14 })} fill="#c4b08d" stroke={INK} strokeWidth="3.5" />
       <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill={lit ? GOLD : WINDOW_DARK} stroke={INK} strokeWidth="4" />
       {lit && <path d={rect(x + 3, y + h * 0.62, w - 6, h * 0.38 - 3, { seed: seed + 2, amp: 0.5, step: 12 })} fill={ORANGE} opacity=".45" />}
+      {/* close-up detail: a bare bulb on a cord in lit rooms, a TV glow in some dark ones */}
+      {lit ? (
+        <g>
+          <path d={line([[cx + w * 0.22, y + 2], [cx + w * 0.22, y + 16]], { seed: seed + 9, amp: 0.3, step: 6 })} stroke={INK} strokeWidth="1.6" fill="none" />
+          <circle cx={cx + w * 0.22} cy={y + 19} r="3.4" fill={DUST} stroke={INK} strokeWidth="1.4" />
+        </g>
+      ) : (
+        r() > 0.5 && <path d={rect(x + w * 0.55, y + h * 0.55, w * 0.3, h * 0.25, { seed: seed + 10, amp: 0.4, step: 8 })} fill="#4a6fa0" opacity=".55" />
+      )}
       {/* window cross */}
       <path d={line([[cx, y + 2], [cx, y + h - 2]], { seed: seed + 3, amp: 0.4, step: 14 }) + line([[x + 2, y + h * 0.38], [x + w - 2, y + h * 0.38]], { seed: seed + 4, amp: 0.4, step: 14 })} stroke={INK} strokeWidth="3" fill="none" />
       {/* wooden shutters, swung open or half closed */}
