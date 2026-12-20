@@ -204,8 +204,18 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       if (target !== undefined) glide(target)
     }
 
+    // A dialog (the contact form) is open: the camera holds still and the page doesn't scroll
+    // behind it. Only the dialog itself may scroll, if it's taller than a small phone screen.
+    const openDialog = () => document.querySelector<HTMLDialogElement>('dialog[open]')
+    const modalOpen = () => !!openDialog()
+    const dialogScrolls = (t: EventTarget | null) => {
+      const d = openDialog()
+      return !!d && d.scrollHeight > d.clientHeight && t instanceof Node && d.contains(t)
+    }
+
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return // pinch-to-zoom on a trackpad
+      if (modalOpen()) { if (!dialogScrolls(e.target)) e.preventDefault(); return }
       e.preventDefault()
       lastInput = performance.now()
       if (locked) return
@@ -214,8 +224,9 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     }
 
     let touchY: number | null = null
-    const onTouchStart = (e: TouchEvent) => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null }
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches.length === 1 && !modalOpen() ? e.touches[0].clientY : null }
     const onTouchMove = (e: TouchEvent) => {
+      if (modalOpen()) { if (!dialogScrolls(e.target)) e.preventDefault(); return }
       if (touchY === null || e.touches.length !== 1) return
       e.preventDefault()
       lastInput = performance.now()
@@ -229,6 +240,12 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
+      if (modalOpen()) {
+        // typing and pressing buttons work as normal; scroll keys don't move the page behind
+        const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName))
+        if (!typing && /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) e.preventDefault()
+        return
+      }
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return
       let dir = 0
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1

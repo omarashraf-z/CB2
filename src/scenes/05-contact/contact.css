@@ -35,6 +35,8 @@
 }
 .contact-body { font-size: 15px; line-height: 1.6; opacity: .9; max-width: 40ch; }
 .contact-cta {
+  border: 0;
+  cursor: pointer;
   font-family: var(--display);
   font-weight: 900;
   font-size: clamp(22px, 2.2vw, 28px);
@@ -133,3 +135,41 @@ html[data-motion="full"] .contact-boy { translate: 0 70px; }
 /* reduced motion: a plain closing section */
 html[data-motion="reduced"] .scene-contact { padding-top: 120px; padding-bottom: 120px; justify-content: center; background: var(--asphalt-2); }
 html[data-motion="reduced"] .contact-wrap { width: min(560px, 100%); }
+
+/* ---------- the "hit up the boys" form ---------- */
+/* while it's open the page doesn't scroll behind it (the camera blocks that, see Camera.tsx) */
+.hit-form {
+  margin: auto;
+  width: min(460px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  border: 6px solid var(--orange);
+  outline: 2px solid var(--dust);
+  outline-offset: -14px;
+  background: var(--asphalt);
+  color: var(--dust);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.hit-form::backdrop { background: rgba(10, 10, 10, .72); }
+.hit-form form { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 30px 28px 26px; }
+.hit-close {
+  position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+  border: 0; cursor: pointer; background: var(--dust); color: var(--asphalt);
+  font-family: var(--display); font-weight: 900; font-size: 22px; line-height: 1;
+}
+.hit-close:hover { background: var(--gold); }
+.hit-form .tape { align-self: flex-start; }
+.hit-title { font-family: var(--display); font-weight: 900; letter-spacing: -.05em; line-height: .9; font-size: clamp(30px, 4vw, 40px); padding-right: 30px; }
+.hit-field { display: flex; flex-direction: column; gap: 6px; }
+.hit-field .label { color: var(--orange); font-size: 10px; }
+.hit-field input, .hit-field textarea {
+  font: inherit; font-family: var(--display); font-size: 16px; color: var(--dust);
+  background: rgba(242, 238, 230, .06); border: 0; border-bottom: 2px solid var(--dust);
+  padding: 9px 10px; border-radius: 0; resize: vertical;
+}
+.hit-field input:focus, .hit-field textarea:focus { outline: none; border-bottom-color: var(--gold); background: rgba(242, 238, 230, .1); }
+.hit-field textarea::placeholder { color: var(--smoke); }
+.hit-send { align-self: flex-start; margin-top: 6px; }
+.hit-alt { font-size: 12px; line-height: 1.5; opacity: .75; }
+.hit-alt a { color: var(--gold); }
