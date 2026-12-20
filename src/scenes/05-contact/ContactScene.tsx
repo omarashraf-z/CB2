@@ -43,13 +43,13 @@ export function ContactScene() {
   useSceneTimeline('contact', (tl) => {
     const layers = '[data-layer="sky"], [data-layer="far"], [data-layer="mid"], [data-layer="main"], [data-layer="street"]'
     // leave the screening room in a flash, back into the glowing window
-    tl.to('.work-room', { autoAlpha: 0, duration: 0.08 }, 0.1)
+    tl.set('.scene-city', { className: 'scene scene-city' }, 0)
+      .to('.work-room', { autoAlpha: 0, duration: 0.08 }, 0.1)
       .to('.tunnel-flash', { autoAlpha: 1, duration: 0.08 }, 0.04)
-      .set('.scene-city', { autoAlpha: 1 }, 0.12)
       .set('.tunnel', { autoAlpha: 1 }, 0.12)
       .to('.tunnel-flash', { autoAlpha: 0, duration: 0.12 }, 0.14)
       .fromTo('.tunnel .arch', { scale: 5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: { each: 0.03, from: 'end' }, duration: 0.2, ease: 'power2.out', immediateRender: false }, 0.12)
-      .to('.tunnel', { autoAlpha: 0, duration: 0.12 }, OUT)
+      .to('.tunnel', { autoAlpha: 0, duration: 0.22 }, OUT)
       // back out of the window, then all the way home: every layer returns to the opening shot
       .to('[data-layer="main"], [data-layer="mid"]', { ...fn(nearShot), duration: BACK, ease: 'power3.out' }, OUT)
       .to(layers, { scale: 1, x: homeX, y: 0, yPercent: 0, duration: HOME, ease: 'power2.inOut' }, OUT + BACK)
