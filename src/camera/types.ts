@@ -15,6 +15,12 @@ export type SceneDef = {
    * When the user stops scrolling, the camera glides to the nearest one.
    */
   rests: number[]
+  /**
+   * Optional stretch of the scene (in screens from its start) where scrolling is free, like a
+   * normal page: it moves by however much you scroll and stops wherever you stop. Leaving it, at
+   * either end, takes a new scroll. Outside it: one scroll = one stop.
+   */
+  free?: [number, number]
   Component: ComponentType
 }
 
