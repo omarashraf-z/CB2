@@ -44,6 +44,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
   const lenisRef = useRef<Lenis | null>(null)
   const restsRef = useRef<number[]>([])
   const triggerRef = useRef<ScrollTrigger | null>(null)
+  // true while the camera glides on its own (settling, or a button's jump): the settle stands aside
+  const glidingRef = useRef(false)
 
   const total = scenes.reduce((s, sc) => s + sc.length, 0)
 
@@ -60,7 +62,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         const startAt = scenes.slice(0, idx).reduce((s, sc) => s + sc.length, 0)
         const unit = (st.end - st.start) / total
         const target = st.start + (startAt + (scenes[idx].rests[0] ?? 0)) * unit
-        lenisRef.current.scrollTo(target, { duration: 2.4, easing: easeInOut })
+        glidingRef.current = true
+        lenisRef.current.scrollTo(target, { duration: 2.4, easing: easeInOut, onComplete: () => { glidingRef.current = false } })
       } else {
         document.getElementById(`scene-${id}`)?.scrollIntoView({ behavior: 'auto' })
       }
@@ -152,10 +155,9 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     addEventListener('scroll', onScroll, { passive: true })
 
     // --- soft settle: when scrolling stops between two resting points, glide to one ---
-    let gliding = false
     const settle = () => {
       const st = triggerRef.current
-      if (!st || gliding) return
+      if (!st || glidingRef.current) return
       const y = scrollY
       if (y < st.start - 2 || y > st.end + 2) return
       const unit = (st.end - st.start) / total
@@ -173,15 +175,15 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         target = dir > 0 ? (y - lo > nudge ? hi : lo) : hi - y > nudge ? lo : hi
       }
       const distance = Math.abs(target - y) / unit
-      gliding = true
+      glidingRef.current = true
       lenis.scrollTo(target, {
         duration: Math.min(1.8, Math.max(0.7, distance * 1.6)),
         easing: easeInOut,
-        onComplete: () => { gliding = false },
+        onComplete: () => { glidingRef.current = false },
       })
     }
     // a new wheel or touch cancels the glide, so the user is never fighting the camera
-    const cancelGlide = () => { gliding = false }
+    const cancelGlide = () => { glidingRef.current = false }
     addEventListener('wheel', cancelGlide, { passive: true })
     addEventListener('touchstart', cancelGlide, { passive: true })
 

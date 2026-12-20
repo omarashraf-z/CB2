@@ -1,7 +1,8 @@
 # City Boys
 
 The City Boys website: one long page that works like a camera zooming into the city.
-You start looking at Cairo at night, and every scroll takes you deeper into the main building.
+You start looking at Cairo at night, and every scroll takes you deeper into the main building:
+who we are, the boys in their windows, through the glowing window into the work, and back out to the city to get in touch.
 
 ## Run it
 
@@ -21,7 +22,7 @@ npm run dev
 | The camera (scroll timeline, smooth scroll, settling) | `src/camera/` |
 | Character images (drop in PNGs; the build makes small WebP copies) | `public/characters/` |
 | The boys: job, name, window, room, one-liner | `src/content/characters.json` |
-| About / who we are text | `src/content/site.json` |
+| About / who we are text, contact text and links (email, Instagram, TikTok, WhatsApp) | `src/content/site.json` |
 | The rooms behind each character | `src/scenes/03-boys/rooms/` |
 | The work: titles, clients, tags, covers, links | `src/content/projects.json` |
 | Project cover images (drop in JPG/PNG; WebP copies are made) | `public/projects/` |

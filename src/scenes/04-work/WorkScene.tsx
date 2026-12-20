@@ -19,8 +19,8 @@ export const workRests = PROJECTS.map((_, i) => IN + i * STEP)
 
 const PORTAL = { x: MAIN.portal.x + MAIN.portal.w / 2, y: MAIN.portal.y + MAIN.portal.h / 2 }
 
-/** The glowing window, big on screen. */
-function nearShot() {
+/** The glowing window, big on screen. (Scene 05 uses it to pull back out.) */
+export function nearShot() {
   const m = measure()
   const scale = Math.min((0.72 * m.vh) / (MAIN.portal.h * m.u), (0.8 * m.vw) / (MAIN.portal.w * m.u))
   return focus(PORTAL.x, PORTAL.y, scale)
@@ -31,7 +31,7 @@ function throughShot() {
   const scale = Math.max((1.8 * m.vw) / (MAIN.portal.w * m.u), (1.8 * m.vh) / (MAIN.portal.h * m.u))
   return focus(PORTAL.x, PORTAL.y + 10, scale)
 }
-const fn = (f: () => { scale: number; x: number; y: number }) => ({ scale: () => f().scale, x: () => f().x, y: () => f().y })
+export const fn = (f: () => { scale: number; x: number; y: number }) => ({ scale: () => f().scale, x: () => f().x, y: () => f().y })
 
 /** Distance between two frames of the strip, in px. */
 function pitch() {
