@@ -1,0 +1,29 @@
+.viewfinder {
+  position: fixed; z-index: 70; pointer-events: none;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: var(--dust);
+}
+.vf-corner { position: absolute; width: 40px; height: 40px; overflow: visible; }
+.vf-corner path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; opacity: .9; }
+.vf-tl { top: 0; left: 0; }
+.vf-tr { top: 0; right: 0; transform: scaleX(-1); }
+.vf-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.vf-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+.vf-bottom {
+  position: absolute; bottom: 14px; display: flex; gap: 16px; align-items: center;
+  font-size: 10px; text-shadow: 0 1px 6px rgba(0, 0, 0, .9);
+}
+.vf-left { left: 22px; }
+.vf-right { right: 22px; }
+.vf-rec::before {
+  content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--orange); margin-right: 7px; vertical-align: -1px;
+  animation: rec 1.2s steps(1, end) infinite;
+}
+@keyframes rec { 50% { opacity: 0; } }
+html[data-motion="reduced"] .vf-rec::before { animation: none; }
+@media (max-width: 760px) {
+  .vf-coords { display: none; }
+  .vf-bottom { font-size: 9px; gap: 10px; }
+}
