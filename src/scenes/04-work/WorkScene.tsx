@@ -16,6 +16,8 @@ const IN = APPROACH + DIVE + ARRIVE
 
 export const workLength = IN + (PROJECTS.length - 1) * STEP
 export const workRests = PROJECTS.map((_, i) => IN + i * STEP)
+/** From the first frame to the last, the strip scrolls like a normal page. */
+export const workFree: [number, number] = [IN, IN + (PROJECTS.length - 1) * STEP]
 
 export const PORTAL = { x: MAIN.portal.x + MAIN.portal.w / 2, y: MAIN.portal.y + MAIN.portal.h / 2 }
 
@@ -72,7 +74,8 @@ function Frame({ p, i, load }: { p: Project; i: number; load: boolean }) {
 /**
  * SCENE 04 · THE WORK
  * The camera flies through the glowing middle window. Inside: a film contact sheet.
- * Each scroll slides the strip one frame along; the pick gets circled in grease pencil.
+ * Inside, the strip scrolls like a normal page (free scrolling); the frame in the middle gets
+ * circled in grease pencil and its details show under the strip.
  */
 export function WorkScene() {
   const { mode } = useCamera()
@@ -101,17 +104,18 @@ export function WorkScene() {
       .to('[data-info="0"]', { autoAlpha: 1, translate: '0px 0px', duration: 0.2 }, D + 0.15)
       .to('[data-frame="0"] .pick path', { strokeDashoffset: 0, duration: 0.2, ease: 'power1.inOut' }, IN - 0.2)
 
-    // frame to frame
+    // frame to frame. The strip follows the scroll exactly (free scrolling), so you can stop
+    // anywhere: a project's details show while its frame is near the middle and swap halfway.
     PROJECTS.slice(1).forEach((_, j) => {
       const k = j + 1
       const t = IN + j * STEP
-      tl.to(`[data-info="${k - 1}"]`, { autoAlpha: 0, translate: '0px -16px', duration: 0.12, ease: 'power2.in' }, t)
-        .to(`[data-frame="${k - 1}"] .pick`, { autoAlpha: 0, duration: 0.1 }, t)
-        .to(`[data-frame="${k - 1}"]`, { opacity: 0.4, duration: 0.2 }, t + 0.1)
-        .to('.strip', { x: () => -k * pitch(), duration: STEP * 0.8, ease: 'power2.inOut' }, t + 0.04)
-        .to(`[data-frame="${k}"]`, { opacity: 1, duration: 0.2 }, t + STEP * 0.5)
-        .to(`[data-info="${k}"]`, { autoAlpha: 1, translate: '0px 0px', duration: 0.16, ease: 'power2.out' }, t + STEP * 0.62)
-        .to(`[data-frame="${k}"] .pick path`, { strokeDashoffset: 0, duration: 0.18, ease: 'power1.inOut' }, t + STEP - 0.2)
+      tl.to(`[data-frame="${k - 1}"] .pick`, { autoAlpha: 0, duration: STEP * 0.1 }, t)
+        .to('.strip', { x: () => -k * pitch(), duration: STEP, ease: 'none' }, t)
+        .to(`[data-frame="${k - 1}"]`, { opacity: 0.4, duration: STEP * 0.5 }, t)
+        .to(`[data-info="${k - 1}"]`, { autoAlpha: 0, translate: '0px -16px', duration: STEP * 0.12, ease: 'power1.in' }, t + STEP * 0.3)
+        .to(`[data-frame="${k}"]`, { opacity: 1, duration: STEP * 0.5 }, t + STEP * 0.5)
+        .to(`[data-info="${k}"]`, { autoAlpha: 1, translate: '0px 0px', duration: STEP * 0.12, ease: 'power1.out' }, t + STEP * 0.58)
+        .to(`[data-frame="${k}"] .pick path`, { strokeDashoffset: 0, duration: STEP * 0.25, ease: 'power1.inOut' }, t + STEP * 0.75)
     })
   })
 

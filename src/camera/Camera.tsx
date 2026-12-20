@@ -48,6 +48,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
   const builders = useRef(new Map<string, SceneBuilder>())
   const lenisRef = useRef<Lenis | null>(null)
   const restsRef = useRef<number[]>([])
+  const freeRef = useRef<[number, number][]>([])
   const triggerRef = useRef<ScrollTrigger | null>(null)
   // glides the camera to a scroll position (set up in the effect below); used by goTo too
   const glideRef = useRef<((target: number, duration?: number) => void) | null>(null)
@@ -105,6 +106,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     const ctx = gsap.context(() => {
       const master = gsap.timeline({ defaults: { ease: 'none' } })
       const rests: number[] = []
+      const frees: [number, number][] = []
       let t = 0
       scenes.forEach((sc) => {
         master.addLabel(sc.id, t)
@@ -114,10 +116,12 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         if (sub.duration() < sc.length) sub.set({}, {}, sc.length)
         master.add(sub, t)
         sc.rests.forEach((r) => rests.push(t + r))
+        if (sc.free) frees.push([t + sc.free[0], t + sc.free[1]])
         t += sc.length
       })
       if (master.duration() > total) console.warn('A scene runs past its length; check the scene timelines.')
       restsRef.current = rests
+      freeRef.current = frees
 
       const sceneStarts = scenes.map((_, i) => scenes.slice(0, i).reduce((s, sc) => s + sc.length, 0))
       triggerRef.current = ScrollTrigger.create({
@@ -141,7 +145,8 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
 
     // ---------------------------------------------------------------------------------------------
     // One scroll = one stop. Any wheel notch, trackpad flick, swipe or arrow key moves the camera
-    // all the way to the next resting point; it never stops in between. While it moves (and while
+    // all the way to the next resting point; it never stops in between. (Except in a scene's free
+    // stretch, e.g. the projects strip: there it scrolls like a normal page.) While it moves (and while
     // a trackpad is still coasting) further input is ignored, so one gesture never skips a stop.
     // ---------------------------------------------------------------------------------------------
     const root = document.documentElement
@@ -197,12 +202,28 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
     }
     glideRef.current = glide
 
-    const step = (dir: number) => {
-      const y = scrollY
+    /** Glide to the next stop up or down from `from` (default: where the page is now). */
+    const step = (dir: number, from = scrollY) => {
+      const y = from
       const pts = restPx()
       const target = dir > 0 ? pts.find((p) => p > y + 2) : [...pts].reverse().find((p) => p < y - 2)
       if (target !== undefined) glide(target)
     }
+
+    // ----- free scrolling (e.g. the projects strip): moves by however much you scroll -----
+    const zonePx = () => {
+      const st = triggerRef.current
+      return st ? freeRef.current.map(([a, b]) => [st.start + a * unit(), st.start + b * unit()] as [number, number]) : []
+    }
+    const zoneAt = (y: number) => zonePx().find(([a, b]) => y >= a - 2 && y <= b + 2)
+    let freeTarget: number | null = null // where free scrolling is heading
+    const freeTo = (y: number, immediate = false) => {
+      freeTarget = y
+      lenis.scrollTo(y, immediate
+        ? { immediate: true, force: true }
+        : { lerp: 0.12, force: true, onComplete: () => { freeTarget = null } })
+    }
+    const clampTo = ([a, b]: [number, number], y: number) => Math.min(b, Math.max(a, y))
 
     // A dialog (the contact form) is open: the camera holds still and the page doesn't scroll
     // behind it. Only the dialog itself may scroll, if it's taller than a small phone screen.
@@ -217,26 +238,71 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
       if (e.ctrlKey) return // pinch-to-zoom on a trackpad
       if (modalOpen()) { if (!dialogScrolls(e.target)) e.preventDefault(); return }
       e.preventDefault()
-      lastInput = performance.now()
+      const now = performance.now()
+      const newGesture = now - lastInput > QUIET
+      lastInput = now
       if (locked) return
       if (Math.abs(e.deltaY) < 1 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
-      step(Math.sign(e.deltaY))
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
+      const pos = freeTarget ?? scrollY
+      const zone = zoneAt(pos)
+      if (zone) {
+        const leaving = (dy > 0 && pos >= zone[1] - 2) || (dy < 0 && pos <= zone[0] + 2)
+        // at the end of the strip, only a new scroll leaves it (a long swipe just stops there)
+        if (leaving) { if (newGesture) { freeTarget = null; step(Math.sign(dy), pos) } return }
+        freeTo(clampTo(zone, pos + dy))
+        return
+      }
+      step(Math.sign(dy))
     }
 
     let touchY: number | null = null
-    const onTouchStart = (e: TouchEvent) => { touchY = e.touches.length === 1 && !modalOpen() ? e.touches[0].clientY : null }
+    let touchFrom = 0 // scroll position when the finger went down
+    let touchZone: [number, number] | undefined
+    let samples: { t: number; y: number }[] = []
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches.length === 1 && !modalOpen() ? e.touches[0].clientY : null
+      touchFrom = scrollY
+      touchZone = locked ? undefined : zoneAt(scrollY)
+      samples = []
+    }
     const onTouchMove = (e: TouchEvent) => {
       if (modalOpen()) { if (!dialogScrolls(e.target)) e.preventDefault(); return }
       if (touchY === null || e.touches.length !== 1) return
       e.preventDefault()
       lastInput = performance.now()
       const dy = touchY - e.touches[0].clientY
+      if (touchZone && !locked) {
+        // free stretch: the strip follows the finger; swiping on from an end leaves it
+        const want = touchFrom + dy
+        const [a, b] = touchZone
+        if ((want > b + 40 && touchFrom >= b - 2) || (want < a - 40 && touchFrom <= a + 2)) {
+          touchZone = undefined
+          touchY = null
+          step(want > b ? 1 : -1)
+          return
+        }
+        freeTo(clampTo(touchZone, want), true)
+        samples.push({ t: performance.now(), y: want })
+        if (samples.length > 6) samples.shift()
+        return
+      }
       if (!locked && Math.abs(dy) > 24) {
         step(Math.sign(dy))
         touchY = null
       }
     }
-    const onTouchEnd = () => { touchY = null; lastInput = 0 }
+    const onTouchEnd = () => {
+      // a flick in the free stretch keeps the strip coasting a little, like a normal page
+      if (touchZone && samples.length > 1) {
+        const a = samples[0], b = samples[samples.length - 1]
+        const v = (b.y - a.y) / Math.max(1, b.t - a.t) // px per ms
+        if (Math.abs(v) > 0.2) freeTo(clampTo(touchZone, scrollY + v * 280))
+      }
+      touchY = null
+      touchZone = undefined
+      lastInput = 0
+    }
 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
@@ -272,6 +338,7 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         root.classList.remove('cam-moving')
         const st = triggerRef.current
         if (!st || gliding || scrollY < st.start - 2 || scrollY > st.end + 2) return
+        if (freeTarget !== null || zoneAt(scrollY)) return // free stretch: stay where it stopped
         const pts = restPx()
         if (!pts.length) return
         const nearest = pts.reduce((a, b) => (Math.abs(b - scrollY) < Math.abs(a - scrollY) ? b : a))
