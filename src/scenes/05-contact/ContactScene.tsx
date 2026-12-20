@@ -1,14 +1,24 @@
 import { useSceneTimeline } from '../../camera/Camera'
-import { measure } from '../../camera/world'
+import { focus, measure } from '../../camera/world'
 import { Mark } from '../../brand/Mark'
 import { boyFull } from '../../brand/marks'
 import site from '../../content/site.json'
-import { fn, nearShot } from '../04-work/WorkScene'
+import { fn, nearShot, PORTAL } from '../04-work/WorkScene'
 import './contact.css'
 
 const OUT = 0.25 // the work fades, the flash, the tunnel in reverse
-const BACK = 0.75 // back out of the window
-const HOME = 0.9 // all the way back to the city
+const BACK = 0.75 // out of the window…
+const HOME = 0.9 // …and all the way back to the city
+
+/**
+ * Where the city reappears behind the tunnel: the glowing window, but not too close. Starting the
+ * pull-back from deep inside the window made the browser hold a huge copy of the city while
+ * zooming out, and the screen went black for a moment.
+ */
+const exitShot = () => {
+  const near = nearShot()
+  return focus(PORTAL.x, PORTAL.y, near.scale * 0.6)
+}
 export const contactLength = OUT + BACK + HOME + 0.15
 export const contactRests = [contactLength]
 
@@ -43,16 +53,18 @@ export function ContactScene() {
   useSceneTimeline('contact', (tl) => {
     const layers = '[data-layer="sky"], [data-layer="far"], [data-layer="mid"], [data-layer="main"], [data-layer="street"]'
     // leave the screening room in a flash, back into the glowing window
-    tl.set('.scene-city', { className: 'scene scene-city' }, 0)
-      .to('.work-room', { autoAlpha: 0, duration: 0.08 }, 0.1)
+    tl.to('.work-room', { autoAlpha: 0, duration: 0.08 }, 0.1)
       .to('.tunnel-flash', { autoAlpha: 1, duration: 0.08 }, 0.04)
       .set('.tunnel', { autoAlpha: 1 }, 0.12)
+      // behind the flash and the tunnel: the city comes back, already at the window
+      .set('[data-layer="main"], [data-layer="mid"]', { ...fn(exitShot) }, 0.12)
+      .set('.scene-city', { autoAlpha: 1 }, 0.12)
       .to('.tunnel-flash', { autoAlpha: 0, duration: 0.12 }, 0.14)
       .fromTo('.tunnel .arch', { scale: 5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: { each: 0.03, from: 'end' }, duration: 0.2, ease: 'power2.out', immediateRender: false }, 0.12)
       .to('.tunnel', { autoAlpha: 0, duration: 0.22 }, OUT)
       // back out of the window, then all the way home: every layer returns to the opening shot
-      .to('[data-layer="main"], [data-layer="mid"]', { ...fn(nearShot), duration: BACK, ease: 'power3.out' }, OUT)
-      .to(layers, { scale: 1, x: homeX, y: 0, yPercent: 0, duration: HOME, ease: 'power2.inOut' }, OUT + BACK)
+      // out of the window and all the way home, in one pull-back
+      .to(layers, { scale: 1, x: homeX, y: 0, yPercent: 0, duration: BACK + HOME, ease: 'power2.inOut' }, OUT)
       // the sky and the skyline come back early, so the frame is never empty
       .to('[data-layer="sky"], [data-layer="far"], [data-layer="street"]', { autoAlpha: 1, duration: 0.2 }, OUT + BACK * 0.6)
       // back at the city view: just windows again
