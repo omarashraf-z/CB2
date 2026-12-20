@@ -9,8 +9,31 @@
   "who": {
     "label": "who we are",
     "title": "One crew. Every side of the city.",
-    "roles": ["photographers", "directors", "designers", "stylists", "models", "producers", "editors", "graffiti artists"],
+    "roles": [
+      "photographers",
+      "directors",
+      "designers",
+      "stylists",
+      "models",
+      "producers",
+      "editors",
+      "graffiti artists"
+    ],
     "body": "campaigns, films and images made from cairo's people and places, by a crew that lives in it. from sketch to shoot, under one roof.",
     "note": "meet the boys ↓"
+  },
+  "contact": {
+    "label": "work with us",
+    "title": "Out of ideas? We know a guy.",
+    "body": "creative production out of cairo. photography, film, direction, styling, casting. tell us what you're making. we'll figure it out.",
+    "note": "we got you.",
+    "cta": "hit up the boys",
+    "_links": "Leave a value empty to hide it. email: an address. instagram / tiktok: the handle without @. whatsapp: the number with country code, digits only (e.g. 201001234567).",
+    "email": "",
+    "instagram": "cityboystudio",
+    "tiktok": "",
+    "whatsapp": "",
+    "place": "Cairo, Egypt",
+    "signoff": "Born in the city. Built for wherever."
   }
 }
