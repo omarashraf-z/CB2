@@ -39,8 +39,9 @@ is ignored, so one gesture never skips a stop. Home / End jump to the first / la
 scrollbar works too: the camera settles on the nearest stop.
 
 The exception is a scene's free stretch (`free` in `src/scenes/index.ts`): inside the projects strip,
-scrolling works like a normal page. It moves by however much you scroll and stops wherever you stop;
-leaving it, at either end, takes a new scroll.
+scrolling works like a normal page while you scroll; when you stop, it eases onto the nearest project
+(a clear push moves on to the next one, a tiny nudge slides back). Leaving it, at either end, takes a
+new scroll.
 
 With "reduce motion" switched on, there is no camera: scenes are plain sections, one under the other.
 
