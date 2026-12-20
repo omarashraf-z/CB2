@@ -119,10 +119,13 @@ export function Camera({ scenes, mode, overlay, children }: { scenes: SceneDef[]
         end: 'bottom bottom',
         animation: master,
         scrub: 0.5,
+        // scenes may size their moves from the screen: recompute them on resize
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           const at = self.progress * total
           let scene = 0
-          sceneStarts.forEach((s, i) => { if (at >= s - 0.001) scene = i })
+          // a scene's last resting point still belongs to it, not to the next scene
+          sceneStarts.forEach((s, i) => { if (i === 0 || at > s + 0.001) scene = i })
           emit({ progress: self.progress, scene })
         },
       })
