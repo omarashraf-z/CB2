@@ -32,14 +32,17 @@ function Window({ cx, y, lit, seed, who }: { cx: number; y: number; lit: boolean
       {/* stone surround */}
       <path d={rect(x - 7, y - 7, w + 14, h + 14, { seed, amp: 0.8, step: 14 })} fill="#c4b08d" stroke={INK} strokeWidth="3.5" />
       <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill={lit ? GOLD : WINDOW_DARK} stroke={INK} strokeWidth="4" />
-      {who ? (
-        // one of the boys lives here: their room replaces the glass
+      {who && (
+        // one of the boys lives here: their room sits behind the glass
         <>
           <Room c={who} x={x + 1.5} y={y + 1.5} width={w - 3} height={h - 3} />
           <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill="none" stroke={INK} strokeWidth="4" />
         </>
-      ) : (
-        <>
+      )}
+      {/* An ordinary window. Over a character's room it is a cover: from the street you only see
+          windows. The camera lifts the cover (data-cover) once it flies into the building. */}
+      <g data-cover={who ? '' : undefined}>
+        {who && <path d={rect(x, y, w, h, { seed: seed + 1, amp: 0.8, step: 12 })} fill={GOLD} stroke={INK} strokeWidth="4" />}
         {lit && <path d={rect(x + 3, y + h * 0.62, w - 6, h * 0.38 - 3, { seed: seed + 2, amp: 0.5, step: 12 })} fill={ORANGE} opacity=".45" />}
         {/* close-up detail: a bare bulb on a cord in lit rooms, a TV glow in some dark ones */}
         {lit ? (
@@ -52,8 +55,7 @@ function Window({ cx, y, lit, seed, who }: { cx: number; y: number; lit: boolean
         )}
         {/* window cross */}
         <path d={line([[cx, y + 2], [cx, y + h - 2]], { seed: seed + 3, amp: 0.4, step: 14 }) + line([[x + 2, y + h * 0.38], [x + w - 2, y + h * 0.38]], { seed: seed + 4, amp: 0.4, step: 14 })} stroke={INK} strokeWidth="3" fill="none" />
-        </>
-      )}
+      </g>
       {/* wooden shutters, swung open or half closed */}
       {open ? (
         <>
@@ -110,8 +112,8 @@ export function MainBuilding() {
       {/* left and right window columns */}
       {floors.map((fy, f) => (
         <g key={fy}>
-          <g data-win={`L${f}`}><Window cx={cols[0]} y={fy} lit={!!lit[0][f]} seed={720 + f * 10} who={at(0, f)} /></g>
-          <g data-win={`R${f}`}><Window cx={cols[2]} y={fy} lit={!!lit[1][f]} seed={760 + f * 10} who={at(2, f)} /></g>
+          <g data-win={`L${f}`}><Window cx={cols[0]} y={fy} lit={!!lit[0][f] || !!at(0, f)} seed={720 + f * 10} who={at(0, f)} /></g>
+          <g data-win={`R${f}`}><Window cx={cols[2]} y={fy} lit={!!lit[1][f] || !!at(2, f)} seed={760 + f * 10} who={at(2, f)} /></g>
         </g>
       ))}
       <Balcony cx={cols[0]} y={floors[1] + 92} seed={800} />

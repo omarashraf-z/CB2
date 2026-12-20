@@ -73,8 +73,7 @@ export const Building = memo(function Building({ b }: { b: BuildingSpec }) {
       const lit = r() > 0.55
       const fill = lit ? pick(r, LIT) : WINDOW_DARK
       parts.push(
-        <path key={`w${x}-${y}`} className={lit && r() > 0.82 ? 'flicker' : undefined}
-          style={lit ? { animationDelay: `${(r() * 8).toFixed(2)}s` } : undefined}
+        <path key={`w${x}-${y}`}
           d={rect(wx, wy, ww, floorH * 0.55, { seed: b.seed + x * 31 + y * 7, amp: 0.7, step: 10 })}
           fill={fill} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />,
       )
@@ -135,7 +134,7 @@ export const Building = memo(function Building({ b }: { b: BuildingSpec }) {
         <path d={line([[x1, roofY], [x1, ly - 4]], { seed: b.seed + 14, amp: 0.4, step: 8 }) + line([[x2, roofY], [x2, ly - 4]], { seed: b.seed + 15, amp: 0.4, step: 8 })} stroke={INK} strokeWidth="3" />
         <path d={line(Array.from({ length: 7 }, (_, i) => [x1 + ((x2 - x1) * i) / 6, sag(i / 6)] as [number, number]), { seed: b.seed + 16, amp: 0.3, step: 30 })} stroke={INK} strokeWidth="2" fill="none" />
         {clothes.map((c, i) => (
-          <path key={i} className="sway" style={{ transformOrigin: `${c.x}px ${c.y}px`, animationDelay: `${i * 0.37}s` }}
+          <path key={i}
             d={rect(c.x - c.w / 2, c.y, c.w, c.h, { seed: b.seed + 50 + i, amp: 0.6, step: 6 })} fill={c.c} stroke={INK} strokeWidth="2" />
         ))}
       </g>,

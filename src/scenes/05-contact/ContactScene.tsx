@@ -55,8 +55,8 @@ export function ContactScene() {
       .to(layers, { scale: 1, x: homeX, y: 0, yPercent: 0, duration: HOME, ease: 'power2.inOut' }, OUT + BACK)
       // the sky and the skyline come back early, so the frame is never empty
       .to('[data-layer="sky"], [data-layer="far"], [data-layer="street"]', { autoAlpha: 1, duration: 0.2 }, OUT + BACK * 0.6)
-      // the city comes back to life
-      .set('.scene-city', { className: 'scene scene-city' }, OUT + BACK)
+      // back at the city view: just windows again
+      .to('[data-cover]', { autoAlpha: 1, duration: 0.2 }, OUT + BACK + HOME * 0.45)
       .to('.contact-wrap', { autoAlpha: 1, translate: '0px 0px', duration: 0.35, ease: 'power2.out' }, OUT + BACK + HOME * 0.55)
       .to('.contact-boy', { translate: '0px 0px', duration: 0.25, ease: 'back.out(1.6)' }, OUT + BACK + HOME * 0.8)
   })

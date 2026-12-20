@@ -20,8 +20,6 @@ export function CityScene() {
       .to('[data-layer="mid"]', { scale: 1.22, duration: 1 }, 0)
       .to('[data-layer="main"]', { scale: 1.36, duration: 1 }, 0)
       .to('[data-layer="street"]', { scale: 1.6, yPercent: 8, duration: 1 }, 0)
-      // the city's idle animations rest once we are past it
-      .set('.scene-city', { className: 'scene scene-city is-past' }, 0.98)
   })
 
   return (

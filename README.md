@@ -30,9 +30,13 @@ npm run dev
 ## How the camera works
 
 The page has one long scroll track with a fixed stage on top. A single GSAP timeline,
-driven by ScrollTrigger, plays as you scroll. Each scene adds its own moves to that timeline
-through `useSceneTimeline`, and lists its resting points. When the scroll stops between two
-resting points, the camera glides to one: a small push moves on, a tiny nudge slides back.
+driven by ScrollTrigger, plays as the page scrolls. Each scene adds its own moves to that timeline
+through `useSceneTimeline`, and lists its resting points (stops).
+
+One scroll = one stop: any wheel notch, trackpad flick, swipe or arrow key glides the camera all the
+way to the next stop, and it never stops in between. Input during a glide (and a trackpad's coasting)
+is ignored, so one gesture never skips a stop. Home / End jump to the first / last stop. Dragging the
+scrollbar works too: the camera settles on the nearest stop.
 
 With "reduce motion" switched on, there is no camera: scenes are plain sections, one under the other.
 

@@ -37,6 +37,8 @@ export function AboutScene() {
       .to('[data-layer="sky"]', { autoAlpha: 0, duration: 0.9, ease: 'power1.in' }, 0)
       .to('[data-layer="street"]', { yPercent: 40, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 0)
       .to('.about-shade', { autoAlpha: 1, duration: 0.4 }, 0.55)
+      // inside the building now: the window covers lift and the boys are home
+      .to('[data-cover]', { autoAlpha: 0, duration: 0.25 }, 0.55)
       // the banner unrolls into the panel (starting states live in about.css)
       .to('.about-panel', { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.out' }, 0.58)
       // the painted banner hands over to the panel
