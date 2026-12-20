@@ -1,7 +1,7 @@
 import { useSceneTimeline } from '../../camera/Camera'
 import { measure } from '../../camera/world'
 import { Mark } from '../../brand/Mark'
-import { boy } from '../../brand/marks'
+import { boyFull } from '../../brand/marks'
 import site from '../../content/site.json'
 import { fn, nearShot } from '../04-work/WorkScene'
 import './contact.css'
@@ -66,7 +66,7 @@ export function ContactScene() {
     <section className="scene scene-contact" id="scene-contact" aria-labelledby="contact-title">
       <div className="contact-wrap">
       {/* The Boy only ever peeks in from an edge: here, over the top of the panel */}
-      <div className="contact-boy" aria-hidden="true"><Mark mark={boy} /></div>
+      <div className="contact-boy" aria-hidden="true"><Mark mark={boyFull} /></div>
       <div className="contact-panel">
         <p className="tape">{c.label}</p>
         <h2 id="contact-title" className="contact-title">{c.title}</h2>

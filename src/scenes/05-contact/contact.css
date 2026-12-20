@@ -92,19 +92,29 @@
   opacity: .65;
 }
 
-/* The Boy peeks over the top of the panel, from behind it */
+/* The Boy peeks over the top of the panel: his whole face shows, his body is tucked behind the panel */
 .contact-boy {
   position: absolute;
-  right: 56px;
-  top: -62px;
-  width: 74px;
-  height: 80px;
-  overflow: hidden;
+  right: 48px;
+  top: -54px;
+  width: 86px;
   color: var(--dust);
   transform: rotate(-5deg);
   pointer-events: none;
 }
-.contact-boy svg { width: 74px; height: auto; }
+.contact-boy svg { position: relative; width: 100%; height: auto; }
+/* dark backing behind his head: the eyes and outline are see-through in the mark,
+   so his face reads the same over the sky, the billboard or anything else */
+.contact-boy::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 2%;
+  height: 40%;
+  border-radius: 50% 50% 46% 46%;
+  background: var(--asphalt);
+}
 
 @media (max-width: 760px) {
   .scene-contact { align-items: flex-end; padding: 0 14px 54px; }
@@ -113,8 +123,7 @@
   .contact-title { font-size: clamp(34px, 10vw, 46px); }
   .contact-body { font-size: 13px; }
   .contact-note { top: 18px; right: 16px; font-size: 19px; }
-  .contact-boy { right: 30px; top: -48px; width: 56px; height: 60px; }
-  .contact-boy svg { width: 56px; }
+  .contact-boy { right: 30px; top: -42px; width: 66px; }
 }
 
 /* starting states for the camera (full motion) */
